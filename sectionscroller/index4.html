@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awwwards 3D Circular Wheel Gallery - Reduced Size</title>
+
+    <!-- Lenis CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.18/dist/lenis.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #030305;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 1. STAGE: 3D perspective viewport */
+        .viewport {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            perspective: 900px; /* Adjusted perspective for compact sizing */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 2. 3D WHEEL CONTAINER (Reduced size bounds) */
+        .wheel-container {
+            position: relative;
+            width: 380px;  /* Reduced from 60vw / 750px */
+            height: 480px; /* Reduced from 65vh */
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* 3. CARDS */
+        .gallery-card {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.9),
+                        0 0 1px rgba(255, 255, 255, 0.2);
+            transform-style: preserve-3d;
+            will-change: transform, opacity, filter;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #000;
+        }
+
+        /* High Resolution Image Styling */
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        /* Typography Overlay (Scaled Down) */
+        .card-content {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 2rem; /* Reduced padding */
+            transform: translateZ(20px);
+        }
+
+        .card-index {
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #e5ff00;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 2.2rem; /* Scaled down from 3.5rem */
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 0.95;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-category {
+            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Floating Vignette Glow */
+        .stage-glow {
+            position: fixed;
+            width: 40vw;
+            height: 40vh;
+            background: radial-gradient(circle, rgba(229, 255, 0, 0.05) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stage-glow"></div>
+
+    <main class="viewport">
+        <div class="wheel-container">
+            <!-- 6 Awwwards Image Cards -->
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80" alt="Card 1">
+                <div class="card-content">
+                    <span class="card-index">[ 01 / 06 ]</span>
+                    <h2 class="card-title">KINETIC</h2>
+                    <span class="card-category">Digital Art Direction</span>
+                </div>
+            </article>
+
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Card 2">
+                <div class="card-content">
+                    <span class="card-index">[ 02 / 06 ]</span>
+                    <h2 class="card-title">MONOLITH</h2>
+                    <span class="card-category">Architecture & Space</span>
+                </div>
+            </article>
+
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=800&q=80" alt="Card 3">
+                <div class="card-content">
+                    <span class="card-index">[ 03 / 06 ]</span>
+                    <h2 class="card-title">FLUIDITY</h2>
+                    <span class="card-category">Interactive WebGL</span>
+                </div>
+            </article>
+
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?auto=format&fit=crop&w=800&q=80" alt="Card 4">
+                <div class="card-content">
+                    <span class="card-index">[ 04 / 06 ]</span>
+                    <h2 class="card-title">CHROMATIC</h2>
+                    <span class="card-category">3D Motion Experience</span>
+                </div>
+            </article>
+
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=800&q=80" alt="Card 5">
+                <div class="card-content">
+                    <span class="card-index">[ 05 / 06 ]</span>
+                    <h2 class="card-title">SYNAPSE</h2>
+                    <span class="card-category">AI Design Systems</span>
+                </div>
+            </article>
+
+            <article class="gallery-card">
+                <img class="card-img" src="https://images.unsplash.com/photo-1614741118887-7a4ee193a5fa?auto=format&fit=crop&w=800&q=80" alt="Card 6">
+                <div class="card-content">
+                    <span class="card-index">[ 06 / 06 ]</span>
+                    <h2 class="card-title">OBLIVION</h2>
+                    <span class="card-category">Editorial Exhibition</span>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <!-- GSAP & Lenis Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <script>
+        // 1. Lenis Smooth Scroll Initialization
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smoothWheel: true,
+        });
+
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+
+        // 2. Setup GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        const cards = gsap.utils.toArray('.gallery-card');
+        const numCards = cards.length;
+        
+        // Compact Circular Radius
+        const radius = 500; // Reduced from 750px for a tighter 3D rotation arc
+        const angleStep = 360 / numCards; // 60° separation per card
+
+        // 3. Set Initial Geometry on 3D Cylinder Radius
+        cards.forEach((card, i) => {
+            const angle = i * angleStep;
+            
+            gsap.set(card, {
+                transformOrigin: `50% 50% -${radius}px`,
+                rotationX: -angle,
+                rotationY: i % 2 === 0 ? 6 : -6, // Subtle 6° side tilt
+                z: radius,
+                opacity: i === 0 ? 1 : 0.2,
+                filter: i === 0 ? "brightness(1) blur(0px)" : "brightness(0.3) blur(6px)"
+            });
+        });
+
+        // 4. Pin Viewport & Animate Wheel
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.viewport',
+                start: 'top top',
+                end: `+=${numCards * 100}%`,
+                pin: true,
+                scrub: 1.2,
+            }
+        });
+
+        for (let i = 0; i < numCards - 1; i++) {
+            const currentCard = cards[i];
+            const nextCard = cards[i + 1];
+            const currentImg = currentCard.querySelector('.card-img');
+            const nextImg = nextCard.querySelector('.card-img');
+
+            const stepLabel = `step_${i}`;
+
+            // Rotate cylinder
+            tl.to(cards, {
+                rotationX: `+=${angleStep}`,
+                duration: 1,
+                ease: "power2.inOut"
+            }, stepLabel)
+
+            // Fade/blur outgoing
+            .to(currentCard, {
+                opacity: 0.15,
+                filter: "brightness(0.2) blur(6px)",
+                duration: 1,
+                ease: "power2.inOut"
+            }, stepLabel)
+
+            .to(currentImg, {
+                scale: 1.15,
+                duration: 1,
+                ease: "power2.inOut"
+            }, stepLabel)
+
+            // Focus incoming
+            .to(nextCard, {
+                opacity: 1,
+                filter: "brightness(1) blur(0px)",
+                duration: 1,
+                ease: "power2.inOut"
+            }, stepLabel)
+
+            .fromTo(nextImg, {
+                scale: 1.25
+            }, {
+                scale: 1.0,
+                duration: 1,
+                ease: "power2.inOut"
+            }, stepLabel);
+        }
+    </script>
+</body>
+</html>

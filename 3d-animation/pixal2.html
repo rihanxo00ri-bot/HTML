@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL RGB Pixelation Hover</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #111;
+        }
+        #webgl-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- Shader Programs ---
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            uniform sampler2D uTexture;
+            uniform vec2 uResolution;
+            uniform vec2 uImageResolution;
+            uniform vec2 uMouse;
+            uniform float uHover;
+
+            varying vec2 vUv;
+
+            void main() {
+                // 1. Aspect Ratio Correction
+                vec2 ratio = vec2(
+                    min((uResolution.x / uResolution.y) / (uImageResolution.x / uImageResolution.y), 1.0),
+                    min((uResolution.y / uResolution.x) / (uImageResolution.y / uImageResolution.x), 1.0)
+                );
+                vec2 baseUv = vec2(
+                    vUv.x * ratio.x + (1.0 - ratio.x) * 0.5,
+                    vUv.y * ratio.y + (1.0 - ratio.y) * 0.5
+                );
+
+                // 2. Aspect-Corrected Distance Calculation
+                vec2 screenAspect = vec2(uResolution.x / uResolution.y, 1.0);
+                float dist = distance(baseUv * screenAspect, uMouse * screenAspect);
+
+                // 3. Falloff Mask
+                float radius = 0.35; // Slightly larger interaction radius
+                float falloff = smoothstep(radius, radius * 0.2, dist) * uHover;
+
+                // 4. BIGGER Pixelation Logic
+                float pixelDivisions = 15.0; // Lower number = Much bigger pixels
+                vec2 grid = vec2(pixelDivisions * screenAspect.x, pixelDivisions * screenAspect.y); 
+                
+                vec2 pixelatedUv = floor(baseUv * grid) / grid;
+                vec2 blockCenterUv = pixelatedUv + 0.5 / grid; 
+
+                // 5. Deformation Direction
+                vec2 dir = normalize((blockCenterUv * screenAspect) - (uMouse * screenAspect));
+                float stretchStrength = 0.15; // Increased stretch for a dramatic bulge
+                
+                vec2 distortedUv = blockCenterUv + (dir * stretchStrength * falloff);
+
+                // 6. NEW EFFECT: Chromatic Aberration (RGB Shift)
+                // We offset the Red and Blue channels in opposite directions based on the bulge vector
+                float rgbShift = 0.04 * falloff; 
+                
+                // Sample the texture 3 separate times for each color channel
+                float r = texture2D(uTexture, distortedUv + (dir * rgbShift)).r;
+                float g = texture2D(uTexture, distortedUv).g; // Green stays anchored
+                float b = texture2D(uTexture, distortedUv - (dir * rgbShift)).b;
+
+                // Recombine the separated channels
+                vec4 distortedColor = vec4(r, g, b, 1.0);
+                
+                // Original sharp color
+                vec4 sharpColor = texture2D(uTexture, baseUv);
+
+                // Blend between sharp and our new RGB-shifted pixelation
+                gl_FragColor = mix(sharpColor, distortedColor, falloff);
+            }
+        `;
+
+        // --- Core Setup ---
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const renderer = new THREE.WebGLRenderer({ antialias: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // --- Uniforms & Material ---
+        const uniforms = {
+            uTexture: { value: null },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+            uImageResolution: { value: new THREE.Vector2(2560, 1440) }, 
+            uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+            uHover: { value: 0.0 }
+        };
+
+        const textureLoader = new THREE.TextureLoader();
+        // Vibrant, colorful image to emphasize the RGB shift
+        textureLoader.load('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2560&auto=format&fit=crop', (texture) => {
+            texture.generateMipmaps = false;
+            texture.minFilter = THREE.LinearFilter;
+            uniforms.uTexture.value = texture;
+            uniforms.uImageResolution.value.set(texture.image.width, texture.image.height);
+        });
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms
+        });
+
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+        scene.add(mesh);
+
+        // --- Resizing ---
+        function resize() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            renderer.setSize(width, height);
+            uniforms.uResolution.value.set(width, height);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- Interaction ---
+        const targetMouse = new THREE.Vector2(0.5, 0.5);
+        let targetHover = 0.0;
+
+        window.addEventListener('mousemove', (e) => {
+            targetMouse.x = e.clientX / window.innerWidth;
+            targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+            targetHover = 1.0;
+        });
+
+        window.addEventListener('mouseout', () => {
+            targetHover = 0.0;
+        });
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+            // Smooth lerping
+            uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.12;
+            uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.12;
+            uniforms.uHover.value += (targetHover - uniforms.uHover.value) * 0.1;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

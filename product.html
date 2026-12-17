@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EKAM E-COMMERCE</title>
+    <link
+  href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
+  rel="stylesheet"
+/>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body{
+            height: 100%;
+            width: 100%;
+            background-color: #0f172a;
+            color: whitesmoke;
+        }
+        
+        
+        :root {
+    /* ==========================================
+       1. BRAND & SYSTEM COLORS
+       ========================================== */
+    /* Primary / Accent Colors */
+    --color-primary: #3b82f6;       /* Vibrant Blue */
+    --color-primary-hover: #2563eb; /* Darker Blue for hovers */
+    --color-primary-light: #eff6ff; /* Soft blue background */
+    
+    /* Neutral / Text Colors */
+    --color-bg-main: #f8fafc;       /* Light grey page background */
+    --color-bg-card: #ffffff;       /* Pure white for forms/cards */
+    --color-text-main: #0f172a;     /* Near black for headers/body */
+    --color-text-muted: #64748b;    /* Muted grey for labels/placeholders */
+    --color-border: #e2e8f0;        /* Light grey for input/card borders */
+
+    /* Status Colors */
+    --color-success: #10b981;       /* Green for active/saved */
+    --color-danger: #ef4444;        /* Red for delete/errors */
+    --color-warning: #f59e0b;       /* Amber for low stock alerts */
+
+    /* ==========================================
+       2. SPACING SYSTEM (Padding & Margin)
+       ========================================== */
+    /* Follows a consistent 4px/8px stepping scale */
+    --space-xs:   0.25rem; /* 4px  - Micro adjustments */
+    --space-s:    0.5rem;  /* 8px  - Tight padding, input insides */
+    --space-m:    1rem;    /* 16px - Standard grid padding, margins */
+    --space-l:    1.5rem;  /* 24px - Section spacing, card padding */
+    --space-xl:   2rem;    /* 32px - Large structural gaps */
+    --space-xxl:  3rem;    /* 48px - Main layout wrappers */
+    --space-xxxl: 4rem;    /* 64px - Massive hero/empty state spacing */
+
+    /* ==========================================
+       3. COMPONENT-SPECIFIC PADDING
+       ========================================== */
+    /* Form Inputs */
+    --input-padding-y: var(--space-s); /* 8px top/bottom */
+    --input-padding-x: var(--space-m); /* 16px left/right */
+
+    /* Buttons (Vertical, Horizontal) */
+    --btn-padding-sm-y: 0.375rem;       /* 6px */
+    --btn-padding-sm-x: 0.75rem;        /* 12px */
+    
+    --btn-padding-md-y: 0.5rem;         /* 8px  (Standard) */
+    --btn-padding-md-x: 1.25rem;        /* 20px (Standard) */
+    
+    --btn-padding-lg-y: 0.75rem;        /* 12px */
+    --btn-padding-lg-x: 1.75rem;        /* 28px */
+
+    /* Table Cells (Crucial for Admin Panels) */
+    --table-padding-y: 0.875rem;
+    --table-padding-x: 1rem;
+
+    /* ==========================================
+       4. BORDER RADIUS (Rounded Corners)
+       ========================================== */
+    --radius-sm: 0.25rem;  /* 4px  - Small checkboxes, tags */
+    --radius-md: 0.375rem; /* 6px  - Buttons, Standard Form Inputs */
+    --radius-lg: 0.5rem;   /* 8px  - Cards, Dropdowns, Modals */
+    --radius-xl: 0.75rem;  /* 12px - Large dashboard panels */
+    --radius-full: 9999px; /* Perfect pill-shape for badges/avatars */
+
+    /* ==========================================
+       5. SHADOWS & MISC (Bonus for Dashboard Depth)
+       ========================================== */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --transition-fast: all 0.2s ease-in-out;
+}
+        
+        .tophead-content{
+         background-color: var(--color-primary);
+         padding: var(--btn-padding-lg-x);
+         display: flex;
+         justify-content: center;
+         align-items: center;
+         flex-direction: column;
+         gap: var(--space-s);
+        }
+        .tophead-content h2{
+            color: #fff9f9;
+        }
+        
+        .product-img{
+            width: 250px;
+            height: 180px;
+        }
+        .product-img img{
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            
+        }
+        .product-shell{
+            margin-top: 50px;
+            width: 100%;
+            height: auto;
+            background-color: var(--color-bg-card);
+            color: black;
+            padding: var(--space-xl);
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+
+        
+    </style>
+</head>
+<body>
+     <div class="app-shell">
+        <header class="tophead-content"><h1>EKAM E-COMMERCE CO.</h1>
+              <h2>ADMIN PANNEL</h2>
+              <p>PRODUCT Management</p>
+        </header>
+
+        <div class="search-bar">
+            <input type="text" placeholder="search product by id">
+             <button class="btn-search"><i class="ri-search-line"></i>
+        </button>
+        </div>
+
+        <div class="invertry-uploader">
+            <h2>Upload  multiple Product here </h2>
+            <p>just upload product csv file here </p>
+            <input type="file">
+        </div>
+       
+        <main class="main-content">
+        
+            <h3>ADD Product</h3>
+            <p>you can use it for few products</p>
+             
+         <form action="">
+          <fieldset>
+            <legend>Product information</legend>
+            <label for="item-details">Producct Details</label>
+            <input type="text" id="item-details" name="item-details" placeholder="enter details here ">
+
+            <label for="item-price">Enter Price</label>
+            <input type="text" id="item-price" name="item-price" placeholder="enter price here">
+
+            <label for="offset-price">Product Offset</label>
+            <input type="text" id="offset-price" name="offset-price" placeholder="enter the offset price here">
+          </fieldset>
+
+         
+
+
+   <fieldset>
+    <legend>Image-Section</legend>
+   <label for="choose-method">choose Source of Image</label>
+   <select name="method-of-image" id="choose-method">
+    <option value="file"> Local file</option>
+    <option value="URL">Paste Image URL</option>
+   </select>
+
+   <label for="image-quantity">Choose number of images</label>
+   <input type="number" id="image-quantity" name="image-quantity" placeholder="select number of images" min="1" max="12">
+
+    
+    <div class="file-uploader">
+        
+        <label for="file-images">Product image</label>
+    <input type="file" id="file-images" name="file-images" accept="images/*">
+
+       </div>
+
+    <div class="Url-uploader" style="display: none;">
+
+        <label for="url-images">Product image</label>
+    <input type="text" id="url-images" name="file-images" accept="images/*">
+
+</div>
+
+   </fieldset>
+
+    <fieldset>
+            <legend>Enter stcok</legend>
+            <label for="product-stcok">Enter Product stock here</label>
+            <input type="text" id="product-stock" name="product-stcok" placeholder="enter stock here e.g 800">
+          </fieldset>
+         <button class="product-btn"  type="submit">Create product here</button>
+          
+       </form>
+        </main>
+
+        <div class="card">
+            <div class="product-shell">
+
+             <div class="product-img">
+                <img src="https://images.unsplash.com/photo-1560343090-f0409e92791a?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTZ8fHByb2R1Y3RzfGVufDB8fDB8fHww" alt="product-img">
+             </div>
+                 
+
+             <div class="product-info">
+                    <p class="product-details"> New Gucci Green leather shoes with 100% crocodile leather </p>
+
+
+                    <div class="rating-box">
+               
+                                 <input type="radio" id="star5" class="rating" value="5">
+                      <label for="star5">&#9733;</label>
+
+
+                       <input type="radio" id="star4" class="rating" value="4">
+                      <label for="star5">&#9733;</label>
+
+
+                       <input type="radio" id="star3" class="rating" value="3">
+                      <label for="star5">&#9733;</label>
+
+                       <input type="radio" id="star2" class="rating" value="2">
+                      <label for="star5">&#9733;</label>
+
+                       <input type="radio" id="star1" class="rating" value="1">
+                      <label for="star5">&#9733;</label>
+                    </div>
+                    <p class="product-sell">
+                        1K+ bought in past month
+                    </p>
+           
+               <p class="product-price">$11,999 <small>MRP 15,000</small> <small>54% off</small></p>       
+                    <p class="product-deals">Up to 5% cashback with Amazon Pay</p> 
+                    
+                    <p class="delivery-method">Free delivery <strong>MON, 15 Jun </strong></p>
+                    <button class="product-btn">Add to cart</button>
+         
+        </div>
+        
+
+       
+               
+     </div>
+</body>
+</html>

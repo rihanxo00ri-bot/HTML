@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      /* Page Setup */
+      body {
+        background-color: #f4f5f7;
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 40px;
+        margin: 0;
+      }
+
+      /* Control Bar & Form Styling */
+      .controls {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 380px;
+      }
+
+      .font-picker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        color: #555;
+      }
+
+      select,
+      input[type="text"] {
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      select:focus,
+      input[type="text"]:focus {
+        border-color: #4a90e2;
+      }
+
+      #todoForm {
+        display: flex;
+        gap: 8px;
+      }
+
+      #todo {
+        flex: 1;
+      }
+
+      button[type="submit"] {
+        background-color: #4a90e2;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.2s;
+      }
+
+      button[type="submit"]:hover {
+        background-color: #357abd;
+      }
+
+      /* Display Box & Cards */
+      #display-box {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        max-width: 420px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        color: #333333;
+        word-break: break-word;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Button Grouping */
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .edit-btn {
+        background-color: #ffb703;
+        color: #222;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .edit-btn:hover {
+        background-color: #e0a100;
+      }
+
+      .delete-btn {
+        background-color: #ff4d4d;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .delete-btn:hover {
+        background-color: #cc0000;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="controls">
+      <div class="font-picker">
+        <label for="fontSelect">Choose Font:</label>
+        <select id="fontSelect">
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="'Courier New', monospace">Courier</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="cursive">Cursive</option>
+          <option value="'Trebuchet MS', sans-serif">Trebuchet</option>
+        </select>
+      </div>
+
+      <form action="" id="todoForm">
+        <input type="text" id="todo" placeholder="Enter task..." />
+        <button type="submit">Add Task</button>
+      </form>
+    </div>
+
+    <div id="display-box"></div>
+
+    <script>
+        // 1. Select DOM elements
+const todos = document.getElementById("todoForm");
+const todoInput = document.getElementById("todo");
+const displaybox = document.getElementById("display-box");
+const fontSelect = document.getElementById("fontSelect");
+
+// 2. Save tasks array to localStorage
+function saveToLocalStorage() {
+  const tasks = [];
+  const cards = document.querySelectorAll(".card");
+  
+  cards.forEach(function (card) {
+    const taskText = card.querySelector("span").textContent;
+    const fontFamily = card.querySelector("span").style.fontFamily;
+    tasks.push({ text: taskText, font: fontFamily });
+  });
+
+  localStorage.setItem("myTodoTasks", JSON.stringify(tasks));
+}
+
+// 3. Load saved tasks on initial render
+function loadFromLocalStorage() {
+  const savedTasks = localStorage.getItem("myTodoTasks");
+  if (!savedTasks) return;
+
+  const tasks = JSON.parse(savedTasks);
+  tasks.forEach(function (task) {
+    createCard(task.text, task.font);
+  });
+}
+
+// 4. Card creation helper
+function createCard(text, font) {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const taskText = document.createElement("span");
+  taskText.textContent = text;
+  taskText.style.fontFamily = font;
+
+  const deletebtn = document.createElement("button");
+  deletebtn.className = "delete-btn";
+  deletebtn.textContent = "Delete";
+  deletebtn.addEventListener("click", () => {
+    card.remove();
+    saveToLocalStorage();
+  });
+
+  const editbtn = document.createElement("button");
+  editbtn.className = "edit-btn";
+  editbtn.textContent = "Edit";
+
+  editbtn.addEventListener("click", () => {
+    if (editbtn.textContent === "Save") {
+      const editInput = card.querySelector(".edit-input");
+      const updatedText = editInput.value.trim();
+
+      if (updatedText !== "") {
+        taskText.textContent = updatedText;
+      }
+
+      card.replaceChild(taskText, editInput);
+      editbtn.textContent = "Edit";
+      saveToLocalStorage();
+    } else {
+      const editInput = document.createElement("input");
+      editInput.type = "text";
+      editInput.className = "edit-input";
+      editInput.value = taskText.textContent;
+      card.replaceChild(editInput, taskText);
+      editInput.focus();
+      editbtn.textContent = "Save";
+    }
+  });
+
+  const actionContainer = document.createElement("div");
+  actionContainer.className = "actions";
+  actionContainer.appendChild(editbtn);
+  actionContainer.appendChild(deletebtn); // Fixed case typo (deletebtn)
+
+  card.appendChild(taskText);
+  card.appendChild(actionContainer);
+  displaybox.appendChild(card);
+}
+
+// 5. Submit event handler
+todos.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const inputValue = todoInput.value.trim();
+  if (inputValue === "") return;
+
+  createCard(inputValue, fontSelect.value);
+  saveToLocalStorage();
+
+  todoInput.value = "";
+});
+
+// 6. Run on load
+loadFromLocalStorage();
+    </script>
+  </body>
+
+
+  </html>

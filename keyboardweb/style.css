@@ -1,0 +1,418 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* 1. The Welcome Section at the top */
+.main-page {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* Takes up exactly 1 full screen */
+    background-color: #191818; /* Match body or use your own color */
+    z-index: 10; 
+    overflow: hidden;
+   
+}
+
+body{
+    overflow-x: hidden;
+    height: 100%;
+    width: 100%;
+
+}
+:root {
+    --bg-dark-main: #0a0a0c;      /* Deep obsidian black for the page background */
+    --bg-card-dark: #16161a;      /* Dark charcoal for the cards so they stand out */
+    --accent-glow: #00e5ff;       /* Electric cyan accent color for high tech vibe */
+    --text-primary: #ffffff;      /* Pure white for bold headers */
+    --text-secondary: #94a3b8;    /* Muted slate gray for body text and paragraphs */
+    --card-border: rgba(255, 255, 255, 0.05);
+}
+/* 2. The Animation Track */
+.scroll-container {
+    position: relative;
+    width: 100%;
+    height: 800vh; /* Gives GSAP 4 screens worth of scrolling space */
+    z-index: 5;
+}
+
+/* 3. The Rendering Canvas */
+#animation-canvas {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 100vw;
+    max-height: 100vh;
+    z-index: 1; /* Sits behind the top section */
+}
+
+
+
+.navbar{
+width: 100%;
+padding: 30px;
+display: flex;
+justify-content: center;
+position: fixed;
+top:0%;
+z-index: 99;
+     
+}
+
+.nav-links{
+    display: flex;
+    gap: 7vw;
+  
+
+}
+.nav-links li{
+    list-style: none;
+   
+}
+.nav-links a{
+    text-decoration: none;
+    color: floralwhite;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(2vw, 3rem);
+      transition:color 0.3s ease-in-out ;
+      background-color: rgba(61, 59, 85, 0.477);
+      padding: 15px;
+      border-radius: 1rem;
+      
+}
+
+.nav-links a:hover
+ {
+    color: black;
+    background-color: #ffffff;
+}
+
+.hero-banner{
+    position: absolute;
+    color: rgb(197, 223, 224);
+    top: 50%;
+    left: 50%;
+    font-size: 10vw;
+    letter-spacing: 4px;
+    transform: translate(-50%,-50%);
+    font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 75%);
+    z-index: 10;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 30%, rgba(0, 0, 0, 0) 75%);
+}
+
+.wave-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    transform: rotate(180deg); /* Flips the wave upside down so the curves point downward */
+    z-index: 5;
+}
+.wave-container svg {
+    position: relative;
+    display: block;
+    width: calc(100% + 1.3px);
+    height: 150px; /* Adjust this value to make the wave taller or shorter */
+}
+
+.hero-banner2 {
+    color: rgb(98, 96, 96);
+    position: absolute;
+    bottom: 28%; /* Adjusted to sit nicely right below ELBOSIC and above the wave */
+    left: 50%;
+    transform: translateX(-50%); /* Only centers horizontally, leaving vertical control to 'bottom' */
+    font-size: 1rem; /* Using rem or em keeps small subtitle text clean and readable across screens */
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    z-index: 5;
+}
+
+.img-bat{
+    position: absolute;
+    top: 50%;
+    z-index: 5;
+
+}
+
+.cvs-text{
+    position: fixed;
+    bottom: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    text-align: center;
+color: rgb(47, 233, 250);
+    pointer-events: none;
+  
+    
+}
+
+.cvs-text h1{
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: 5vw;
+    padding: 12px;
+     
+}
+.cvs-text :nth-child(2){
+    font-family: cursive;
+    text-transform: uppercase;
+    font-size: 2vw;
+    color: lightcyan;
+}
+
+.cvs-text :nth-child(3){
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 1.8vw;
+    color: rgb(51, 186, 235);
+}
+.product-area{
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    background-color: rgb(147, 6, 6);
+
+    color: azure;
+    padding: 80px 10%;
+    gap: 40px;
+}
+
+.section-title{
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    font-size: 2.5vw;
+    font-weight: 300;
+    margin-bottom: 20px;
+      text-align: center;
+      color: #e0ebef;
+}
+.product-grid{
+       display: flex;
+       justify-content: space-between;
+       align-items: stretch;
+       text-align: center;
+       gap: 30px;
+       
+}
+.product-card{
+    
+    background: rgba(255, 255, 255, 0.201); /* Subtle glass effect */
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 35px 25px;
+    text-align: left;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+    flex: 1;
+}
+.product-card:hover {
+    transform: translateY(-8px);
+    border-color: #00F2FE; 
+    background: rgba(45, 38, 38, 0.247);
+}
+
+.card-icon {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.product-card h3 {
+    color: #F3F4F6;
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.product-card p {
+    color:blanchedalmond;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.brand-logo{
+    display: flex;
+    justify-content: center;
+    padding: 18px;
+    font-size: 2vw;
+    letter-spacing: 20px;
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+.brand-logo:hover{
+    color:rgb(239, 111, 111)
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        flex-direction: column;
+    }
+}
+
+
+
+.svg-divider .shape-bg-accent {
+    fill: #040812; 
+}
+
+.svg-divider .shape-bg-main {
+    fill: #700d11; /* Matches your exact product area deep red color */
+}
+
+.product-list{
+   min-height: 100vh;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    overflow: visible;
+    background-repeat: none;
+    background-position: center;
+    background-size: cover;
+    background-color: rgb(178, 178, 178);
+  
+}
+
+.head-text{
+   color: rgb(173, 29, 62);
+    font-size: 3rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 50px;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
+    font-family: monospace;
+    letter-spacing: 2px;
+}
+
+.gallery-wrapper{
+    display: flex;
+    flex-wrap: nowrap;
+    padding-left:10vw ;
+    gap: 40px;
+    will-change: transform;
+}
+
+.items-card {
+    flex: 0 0 350px; /* Fixes card size so they don't shrink */
+    background: rgb(28, 27, 29);
+    border-radius: 12px;
+    padding: 24px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    
+}
+
+.items-card::before {
+    content: "ELBOSIC"; /* The text or emoji you want to show */
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: floralwhite; /* Matches your premium dark theme accent */
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.item-img {
+    width: 100%;
+    height: 220px;
+    background: #333; /* Placeholder color before images load */
+    border-radius: 8px;
+    margin-bottom: 20px;
+    overflow: hidden;
+}
+
+.item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.items-card h2 {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+    color: #fff;
+    font-family: cursive;
+    font-weight: 200;
+    text-align: center;
+}
+
+.items-card p {
+    font-size: 1rem;
+    color: lightgoldenrodyellow;
+    line-height: 1.5;
+    text-align: center;
+}
+.brand-agenda{
+    position: absolute;
+    color: #cb0707;
+    left: 50%;
+    bottom: 18%;
+    transform: translateX(-50%);
+    font-size: 3vw;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+.odr-btn{
+    position: absolute;
+    padding: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 10%;
+    border-radius: 1rem;
+    outline: none;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    background-color: yellow;
+}
+
+.odr-btn:hover{
+    opacity: 0.8;
+    background: rgb(208, 10, 10);
+    color:whitesmoke;
+    
+}
+
+.parallax-container {
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.last-part{
+    width:100%;
+    height: 100vh;
+    z-index: 12;
+    background-color: hsl(0, 0%, 23%);
+    position: relative;
+    color: rgb(243, 239, 239);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    flex-direction: column;
+    font-size: 5vw;
+    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+}
+
+.last-part h2{
+    color: #298ca0;
+}

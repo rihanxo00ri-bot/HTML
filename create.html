@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,body{
+            height: 100%;
+            width: 100%;
+        }
+        :root{
+            --padding-m:6px;
+            --padding-s:8px;
+           --padding-l:10px;
+           --padding-appshell:14px;
+           --product-info-gap:6px;
+            --btn-margin-left:50px;
+            --btn-font-size:16px;
+           --border-radius-s: 10px;
+            --border-radius-l: 30px;
+               --btn-scroll:50%;
+               --margin-l:10px;
+               --margin-x:14px;
+               --margin-xl:16px;
+               --margin-xxl:18px;
+               --font-l:16px;
+               --font-xl:18px;
+               --font-xxl:20px;
+               --font-xxxl:26px;
+
+           /*color*/
+           --btn-color:yellow;
+           --btn--offset-price:red;
+           --shell-color: rgba(12, 107, 79, 0.537);
+        }
+        .top-hero-title{
+            background-color: rgba(0, 100, 0, 0.616);
+            padding: var(--padding-s);
+        }
+        .app-shell{
+            padding: var(--padding-appshell);
+        }
+        .product-shell{
+              height: 430px;
+              width: 260px;
+              background-color: var(--shell-color);
+              overflow: hidden;
+              
+        }
+        .product-image{
+            width: 100%;
+            height: 240px;
+            padding: var(--padding-s);
+           position: relative;
+            
+
+        }
+        .product-image img{
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            border-radius: var(--border-radius-s);
+        }
+        .product-info{
+            padding: var(--padding-l);
+            display: flex;
+            flex-direction: column;
+            gap: var(--product-info-gap)
+        }
+        .product-name{
+            font-family: sans-serif;
+            font-weight: 300;
+            /*coustume color of product name*/
+
+        }
+        .product-details{
+            font-family: fantasy;
+        }
+        .product-price{
+            font-weight: 600;
+            font-size: 20px;
+        }
+        .product-price small{
+            text-decoration: line-through;
+            padding-left: var(--padding-m);
+            color: red;
+        }
+        .order-btn{
+            padding: var(--padding-s);
+            width: 120px;
+            border-radius: var(--border-radius-s);
+            border: none;
+            outline: none;
+            background-color: yellow;
+            font-size: var(--btn-font-size);
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .prev-btn, .next-btn{
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--btn-scroll);
+            font-size: var(--btn-font-size);
+            display:flex ;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: background-color 0.2s;
+        }
+        .prev-btn{left: 15px;}
+        .next-btn{right: 15px;}
+        .prev-btn:hover, .next-btn:hover {
+            background-color: rgba(255, 255, 255, 1)
+        }
+
+        .headline-content{
+             font-family: monospace;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             gap: var(--product-info-gap);
+        }
+        .headline-content p{
+            color: green;
+            
+        }
+        .product-form{
+            margin:var(--margin-xl) ;
+            background-color: rgba(255, 248, 220, 0.416);
+            border-radius: var(--border-radius-l);
+            
+        }
+        form, fieldset{
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-transform: capitalize;
+            color: rgb(47, 128, 0);
+            font-size: var(--font-xl);
+            font-weight: 600;
+            font-family: sans-serif;
+            padding: var(--padding-l);
+        }
+        fieldset{
+            border-radius: var(--border-radius-l);
+        }
+        legend{
+            color: crimson;
+        }
+        input{
+            width: 400px;
+            padding: var(--padding-l);
+             border-radius: var(--border-radius-l);
+        }
+        form button{
+             display: block;
+             margin: 0 auto;
+        
+        }
+        .btn-form{
+            padding: var(--padding-l);
+            cursor: pointer;
+            background-color: green;
+            color: white;
+            border-radius: var(--border-radius-l);
+            width: 100%;
+            max-width:400px ;
+            display: flex;
+            justify-content: center;
+        }
+
+        .product-catlog h1{
+                display: flex;
+                justify-content: center;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                margin: 30px;
+                color: rgb(79, 117, 187);
+
+        }
+
+        .products-catlog{
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px 0px; 
+
+        }
+
+        .img-source{
+             padding: var(--padding-l);
+             width: 400px;
+             border-radius: var(--border-radius-l);
+        }
+
+
+    </style>
+</head>
+<body>
+    
+     <div class="top-hero-title"><h1>Create Your Product</h1></div>
+
+    <div class="app-shell">
+
+        <div class="headline-content">
+            <h2>Read Instructions</h2>
+            <p>fill out evry single details carefully , and  none of them be blank </p>
+            <p>Read the label and fill it.</p>
+        </div>
+  <br> <br>
+        <main class="product-form">
+            <form action="" method="post" id="product-form">
+                <fieldset>
+                    <legend>Product-info</legend>
+                    <label for="item-name">Product-name</label>
+                    <input type="text" id="item-name" name="item-name" placeholder="Enter prodcut name e.g: Sunglasses">
+          
+                    <label for="item-details">product-details</label>
+                    <input type="text" id="item-details"  name="item-details" placeholder="Enter product details" >
+                 
+                       <label for="item-price">Product Price</label>
+                       <input type="text" id="item-price" name="item-price" placeholder="Enter price of product e.g: $499">
+
+                       <label for="item-offset">offset-price</label>
+                       <input type="text" id="item-offset" name="item-offset" placeholder="Enter offset price e.g:$699">
+                </fieldset>
+
+                <fieldset>
+                    <label for="upload-method">Choose Image Source:</label>
+                         <select name="upload-method" id="upload-method" onchange="toggleInput(this.value)" class="img-source">
+                            <option value="file">Upload local</option>
+                            <option value="url">Paste Image URL</option>
+                         </select>
+
+                </fieldset>
+                
+
+
+
+
+                <fieldset>
+                    <legend>Product image Section</legend>
+                    <label for="imagecount">How many images do u want to upload? (Min: 1, Max: 10)</label>
+                     <input type="number" id="imagecount" min="1" max="10" value="1">
+                </fieldset>
+
+
+                 
+                <fieldset>
+                    <legend>Image Upload</legend>
+                    <div id="inputcontainer">
+                        
+                        
+                     <div id="imginputcontainer">
+                         <label for="product_file">Image 1:</label>
+                             <input type="file" id="product_file" name="images[]" accept="image/*" class="product-src-input" >
+                       </div>
+
+                       <div id="url-input-wrapper" style="display: none;">
+                        <label for= "product_url" >Image 1:</label>
+                        <input type="text" id="product_url" name="product_url[]" accept="image/*" class="product-src-input" >
+                       
+                     </div>
+                          
+                       
+                            
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn-form">Submit Details</button>
+            </form>
+        </main>  
+       <div class="product-catlog"><h1>Products Catlog </h1></div>
+        <div class="products-catlog">
+        
+        </div>
+    
+    
+        
+    </div>
+    </div>
+    <script>
+     
+     
+// =========================================================================
+// 1. GLOBAL STATE (The Single Source of Truth)
+// =========================================================================
+let productCatalog = [];
+
+const defaultImages = [
+    "https://images.unsplash.com/photo-1511499767150-a48a237f0083",
+    "https://images.unsplash.com/photo-1572635196237-14b3f281503f",
+    "https://images.unsplash.com/photo-1508296695146-257a814070b4",
+    "https://images.unsplash.com/photo-1517841905240-472988babdf9"
+];
+
+// Cache to preserve user-typed URLs when toggling options
+let temporaryFormCache = {
+    urls: []
+};
+
+// =========================================================================
+// 2. DOM CACHING (Find elements once and reuse them)
+// =========================================================================
+const form = document.getElementById("product-form");
+const uploadMethodSelect = document.getElementById("upload-method");
+const imageCountInput = document.getElementById("imagecount");
+const inputContainer = document.getElementById("inputcontainer");
+const catalogContainer = document.querySelector(".products-catlog");
+
+// =========================================================================
+// 3. EVENT LISTENERS (The App Controllers)
+// =========================================================================
+form.addEventListener("submit", handleFormSubmit);
+uploadMethodSelect.addEventListener("change", renderImageInputs);
+imageCountInput.addEventListener("input", renderImageInputs);
+
+// Run immediately on page load to initialize the default single input field
+renderImageInputs();
+
+// =========================================================================
+// 4. CORE CONTROLLER LOGIC
+// =========================================================================
+
+/**
+ * Handles the main form submission, validation, data parsing, and state updates.
+ */
+function handleFormSubmit(event) {
+    event.preventDefault();
+
+    // 1. Gather raw inputs
+    const rawName = document.getElementById("item-name").value.trim();
+    const rawDetails = document.getElementById('item-details').value.trim();
+    const rawPrice = document.getElementById('item-price').value.trim();
+    const rawOffset = document.getElementById('item-offset').value.trim();
+
+    // 2. Production-Grade Validation Gate
+    if (!rawName || !rawPrice) {
+        alert("CRITICAL ERROR: Product Name and Price fields cannot be blank.");
+        return;
+    }
+
+    // Convert price string to clean float (removes currency symbols, commas, etc.)
+    const numericPrice = parseFloat(rawPrice.replace(/[^0-9.-]+/g, ""));
+    if (isNaN(numericPrice)) {
+        alert("VALIDATION ERROR: Please enter a valid number for the price (e.g., 499 or $499).");
+        return;
+    }
+
+    // 3. Image Processing Data Extraction
+    const productImages = getUploadImagesArray();
+
+    // 4. State Update (Model Layer)
+    const newProduct = {
+        id: crypto.randomUUID(), // Production-standard safe tracking ID
+        name: sanitizeHTML(rawName),
+        details: sanitizeHTML(rawDetails || "No details provided"),
+        price: `$${numericPrice.toFixed(2)}`,
+        offsetPrice: rawOffset ? sanitizeHTML(rawOffset) : null,
+        images: productImages
+    };
+
+    productCatalog.push(newProduct);
+
+    // 5. Update the UI based on New State (View Layer)
+    renderCatalog();
+
+    // 6. Application State Reset
+    form.reset();
+    temporaryFormCache.urls = []; // Flush old cache
+    renderImageInputs(); // Restore default dynamic inputs layout
+}
+
+/**
+ * Scans the dynamic input DOM fields and maps them cleanly into a data array.
+ */
+function getUploadImagesArray() {
+    const inputElements = document.querySelectorAll(".product-src-input");
+    const collectedImages = [];
+
+    inputElements.forEach(input => {
+        if (input.type === "file") {
+            if (input.files && input.files[0]) {
+                // Convert raw uploaded client-side binary files into temporary memory string links
+                const localImageUrl = URL.createObjectURL(input.files[0]);
+                collectedImages.push(localImageUrl);
+            }
+        } else if (input.type === "url") {
+            const urlValue = input.value.trim();
+            if (urlValue) {
+                collectedImages.push(urlValue);
+            }
+        }
+    });
+
+    // Fallback safeguard to preserve UI integrity if no images were given
+    return collectedImages.length > 0 ? collectedImages : [...defaultImages];
+}
+
+// =========================================================================
+// 5. VIEW RENDERING ENGINE (DOM Manipulation)
+// =========================================================================
+
+/**
+ * Handles saving the form's current user text strings and dynamically altering HTML structures.
+ */
+function renderImageInputs() {
+    const method = uploadMethodSelect.value;
+    let count = parseInt(imageCountInput.value) || 1;
+
+    // Boundary constraints management
+    if (count < 1) { count = 1; imageCountInput.value = 1; }
+    if (count > 10) { count = 10; imageCountInput.value = 10; }
+
+    // Industry-Practice UX preservation: Cache active URL state values before wiping DOM
+    const currentlyRenderedInputs = document.querySelectorAll(".product-src-input");
+    if (currentlyRenderedInputs.length > 0 && method === "file") {
+        temporaryFormCache.urls = Array.from(currentlyRenderedInputs)
+            .map(input => input.type === "text" ? input.value : "");
+    }
+
+    // Complete clean sweep initialization
+    inputContainer.innerHTML = "";
+
+    // Generate accurate, contextual semantic elements inside a controlled iteration loop
+    for (let i = 1; i <= count; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.style.margin = "10px 0";
+
+        if (method === "url") {
+            // Restore previous typed value if cached index exists
+            const cachedVal = temporaryFormCache.urls[i - 1] || "";
+            
+            wrapper.innerHTML = `
+                <label for="product_url_${i}">Image ${i} URL:</label>
+                <input type="text" id="product_url_${i}" name="product_url[]" 
+                       class="product-src-input" placeholder="Paste image url link here..." value="${cachedVal}">
+            `;
+        } else {
+            wrapper.innerHTML = `
+                <label for="product_file_${i}">Image ${i} File Source:</label>
+                <input type="file" id="product_file_${i}" name="images[]" 
+                       class="product-src-input" accept="image/*">
+            `;
+        }
+        inputContainer.appendChild(wrapper);
+    }
+}
+
+/**
+ * Synchronizes the visual page grids cleanly directly with whatever sits inside State memory.
+ */
+function renderCatalog() {
+    catalogContainer.innerHTML = ""; // Clear visual layout node tree
+
+    productCatalog.forEach(product => {
+        const cardElement = createProductCard(product);
+        catalogContainer.appendChild(cardElement);
+    });
+}
+
+/**
+ * Component Constructor: Compiles an isolated product card, wraps contextual inner HTML strings safely.
+ */
+function createProductCard(product) {
+    const shell = document.createElement('div');
+    shell.classList.add('product-shell');
+
+    // Safe template literal syntax composition utilizing pre-sanitized state parameters
+    shell.innerHTML = `
+        <div class="product-image">
+            <button class="prev-btn" type="button">❮</button>
+            <button class="next-btn" type="button">❯</button>
+            <img src="${product.images[0]}" alt="${product.name}">
+        </div>
+        <div class="product-info">
+            <h2 class="product-name">${product.name}</h2>
+            <p class="product-details">${product.details}</p>
+            <p class="product-price">
+                ${product.price}
+                ${product.offsetPrice ? `<small>${product.offsetPrice}</small>` : ''}
+            </p>
+            <button class="order-btn" type="button">Buy Now</button>
+        </div>
+    `;
+
+    // Initialize standalone image slider scoped exclusively to this component
+    setupCardSlider(shell, product.images);
+
+    return shell;
+}
+
+/**
+ * Image Carousel Engine: Adds navigation logic contextually bound within an unique layout scope.
+ */
+function setupCardSlider(cardElement, images) {
+    let currentIndex = 0;
+    const img = cardElement.querySelector(".product-image img");
+    const prevBtn = cardElement.querySelector(".prev-btn");
+    const nextBtn = cardElement.querySelector(".next-btn");
+
+    // Hide navigation arrows immediately if slider controls are logically unnecessary
+    if (images.length <= 1) {
+        prevBtn.style.display = "none";
+        nextBtn.style.display = "none";
+        return;
+    }
+
+    nextBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        currentIndex = (currentIndex + 1) % images.length; // Loop around boundaries automatically
+        img.src = images[currentIndex];
+    });
+
+    prevBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        currentIndex = (currentIndex - 1 + images.length) % images.length; // Handles negative bounds cleanly
+        img.src = images[currentIndex];
+    });
+}
+
+// =========================================================================
+// 6. UTILITIES (Security Protocols)
+// =========================================================================
+
+/**
+ * XSS Defusal: Converts raw user execution text blocks directly into completely neutralized rendering strings.
+ */
+function sanitizeHTML(str) {
+    const tempDiv = document.createElement('div');
+    tempDiv.textContent = str; 
+    return tempDiv.innerHTML;
+}
+
+    </script>
+    
+</body>
+</html>

@@ -1,0 +1,133 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+html, body{
+    width: 100%;
+    height: 100%;
+}
+:root {
+    --bg-color: #f2867e;
+    --text-color: #333;
+    --accent-color: #e94d35;
+    --card-blue: #a2d2ff;
+    --card-green: #b8e0d2;
+}
+#main{
+    height: 100%;
+    width: 100%;
+     background-color:   var(--bg-color);
+     display: flex;
+     overflow: hidden;
+     
+}
+
+#part1{
+    height: 100%;
+    width: 26%;
+
+}
+#part2{
+    height: 100%;
+    width:67%;
+    background-color: rgb(24, 188, 133) ;
+    background-image: url(https://images.pexels.com/photos/20334264/pexels-photo-20334264.jpeg);
+    background-position: center;
+    background-size: cover;
+}
+#overlay{
+    height: 100%;
+    width: 100%;
+    background: rgba(217, 205, 205, 0.463);
+
+}
+#part3{
+    height: 100%;
+    width: 7%;
+    
+}
+#text-div
+{
+    
+    position:absolute;
+    width: 400px;
+ 
+    left: 5%;
+    top: 50%;
+    transform: translate(0,-50%);
+
+}
+#text-div>h1{
+    font-size: 90px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    text-transform: uppercase;
+    line-height:78px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    color: white;
+}
+#small-img{
+    height: 400px;
+    width: 300px;
+    background-image: url(https://images.pexels.com/photos/20001072/pexels-photo-20001072.jpeg);
+    position: absolute;
+    background-position: center;
+    background-size: cover;
+    right: 4%;
+    top: 60%;
+    transform: translate(0,-50%);
+}
+
+#overlay2{
+    height: 100%;
+    width: 100%;
+    background: rgba(217, 205, 205, 0.463);
+
+}
+
+#vertical-text{
+    position:absolute;
+    transform:  rotate(90deg);
+    right: -40%;
+    z-index: 5;
+    transform-origin: 0% 0%;
+    top: -0%;
+}
+#vertical-text h1{
+    font-size: 70px;
+    color: transparent;
+    font-weight: 900;
+     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    -webkit-text-stroke-width: 2px;
+    -webkit-text-stroke-color: #FFF ;
+    
+    letter-spacing: 8px;
+      
+
+}
+#nav{
+    position:absolute;
+    width: 350px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    left: 5%;
+    top: 5%;
+}
+#nav img{
+    height: 60px;
+
+}
+#nav h5{
+    font-size: 20px;
+    color: white;
+    font-family: 'Courier New', Courier, monospace;
+}
+@media (max-width: 600px) {
+  #main {
+    width: 600px; /* Forces the page to stay 600px wide even on a 400px phone */
+    overflow-x: auto; /* Adds a scrollbar so the user can see the whole design */
+  }
+}

@@ -1,0 +1,41 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 128, 0.329);
+    font-family: Gill Sans;
+}
+.language-selector{
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+    background-color: silver;
+}
+
+select{
+    border-radius: 4px;
+    color: rgb(19, 17, 17);
+    outline: noone;
+    border: none;
+    
+    
+}
+select option{
+    background-color: white;
+}
+
+.content{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: aliceblue;
+    height: 100vh;
+    flex-direction: column;
+    gap: 12px;
+}

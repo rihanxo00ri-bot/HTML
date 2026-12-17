@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whale of Dreams — Three.js</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 220vh; /* Enables smooth scroll parallax */
+      overflow-x: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #e9b7c8;
+      color: #261926;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    .hud {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255, 250, 252, 0.72);
+      backdrop-filter: blur(10px);
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(45, 20, 40, 0.14);
+      max-width: 280px;
+    }
+    .hud h1 { font-size: 1rem; font-weight: 700; }
+    .hud p { font-size: 0.8rem; line-height: 1.35; opacity: 0.85; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      border: 1px solid rgba(38, 25, 38, 0.16);
+      background: #fff;
+      color: #261926;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    button.active {
+      background: #5b2c5c;
+      color: #fff;
+      border-color: #5b2c5c;
+    }
+    label { font-size: 0.78rem; display: flex; flex-direction: column; gap: 4px; }
+    #status {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(38, 25, 38, 0.78);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud">
+    <h1>Whale of Dreams</h1>
+    <p>Drag to orbit, scroll to glide, click the whale or blossoms.</p>
+    <div class="controls">
+      <button id="mood-dawn" class="active">Dawn Rose</button>
+      <button id="mood-gold">Golden</button>
+      <button id="mood-night">Twilight</button>
+    </div>
+    <label>
+      Swim Speed
+      <input id="speed" type="range" min="0" max="2.5" step="0.1" value="1" />
+    </label>
+    <button id="reset-cam">Reset Camera</button>
+  </div>
+
+  <div id="status">Click the whale or flowers to interact</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const container = document.getElementById('canvas-wrap');
+    const statusEl = document.getElementById('status');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e9b7c8');
+    scene.fog = new THREE.FogExp2('#e9b7c8', 0.035);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 1.4, 7.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 0.3, 0);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight('#fff3f7', '#7b5e7b', 1.1);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#fff0dc', 1.8);
+    dirLight.position.set(4, 6, 5);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Whale group
+    const whaleGroup = new THREE.Group();
+    scene.add(whaleGroup);
+
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: '#3c3648',
+      roughness: 0.55,
+      metalness: 0.1
+    });
+
+    // Tapered torso built from deformed sphere
+    const bodyGeo = new THREE.SphereGeometry(1.15, 48, 32);
+    const pos = bodyGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i);
+      let y = pos.getY(i);
+      let z = pos.getZ(i);
+
+      // Elongate along X into head (-X) and tail taper (+X)
+      x *= x < 0 ? 1.9 : 2.5;
+      if (x > 0) {
+        const taper = Math.max(0.12, 1 - x / 3.1);
+        y *= taper;
+        z *= taper * 0.85;
+      } else {
+        y *= 0.92;
+        z *= 0.95;
+      }
+      pos.setXYZ(i, x, y, z);
+    }
+    bodyGeo.computeVertexNormals();
+
+    const whaleBody = new THREE.Mesh(bodyGeo, bodyMat);
+    whaleBody.castShadow = true;
+    whaleBody.userData.label = 'Whale Body — Gentle Sky Leviathan';
+    whaleGroup.add(whaleBody);
+
+    // Tail flukes
+    const flukeGeo = new THREE.ConeGeometry(0.75, 0.14, 4);
+    flukeGeo.scale(1.4, 1, 0.45);
+    const tailFluke = new THREE.Mesh(flukeGeo, bodyMat);
+    tailFluke.position.set(2.85, 0.1, 0);
+    tailFluke.rotation.z = -Math.PI / 2;
+    tailFluke.userData.label = 'Tail Flukes — Propulsion & Balance';
+    whaleGroup.add(tailFluke);
+
+    // Pectoral fins
+    const finGeo = new THREE.ConeGeometry(0.42, 1.35, 16);
+    finGeo.scale(0.55, 1, 0.22);
+    const leftFin = new THREE.Mesh(finGeo, bodyMat);
+    leftFin.position.set(-0.35, -0.55, 1.15);
+    leftFin.rotation.set(1.1, 0.2, 0.5);
+    leftFin.userData.label = 'Left Pectoral Fin';
+    whaleGroup.add(leftFin);
+
+    const rightFin = leftFin.clone();
+    rightFin.position.z = -1.15;
+    rightFin.rotation.set(-1.1, -0.2, 0.5);
+    rightFin.userData.label = 'Right Pectoral Fin';
+    whaleGroup.add(rightFin);
+
+    // Floral clusters along the back and tail
+    const blossoms = [];
+    const petalColors = ['#ff85a1', '#ffd166', '#f9c6d7', '#c77dff', '#fff1a8'];
+    const flowerGeo = new THREE.DodecahedronGeometry(0.14, 0);
+
+    for (let i = 0; i < 42; i++) {
+      const t = (i / 42) * 2 - 1; // -1 to 1 along back
+      const x = t * 2.1;
+      const archY = Math.cos(t * Math.PI * 0.45) * 0.82 + 0.15;
+      const spreadZ = ((i % 5) - 2) * 0.16;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: petalColors[i % petalColors.length],
+        roughness: 0.4
+      });
+      const flower = new THREE.Mesh(flowerGeo, mat);
+      const s = 0.75 + (i % 4) * 0.22;
+      flower.scale.setScalar(s);
+      flower.position.set(x, archY, spreadZ);
+      flower.userData = {
+        label: 'Garden Blossom #' + (i + 1),
+        baseScale: s,
+        pulse: 0
+      };
+      whaleGroup.add(flower);
+      blossoms.push(flower);
+    }
+
+    // Floating pollen / sky motes
+    const moteCount = 180;
+    const motePositions = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount * 3; i += 3) {
+      motePositions[i] = (Math.random() - 0.5) * 16;
+      motePositions[i + 1] = (Math.random() - 0.5) * 9;
+      motePositions[i + 2] = (Math.random() - 0.5) * 14;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+    const moteMat = new THREE.PointsMaterial({ color: '#fff7fa', size: 0.07, transparent: true, opacity: 0.8 });
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
+
+    // Click interaction via Raycaster
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    let bodyPulse = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 5) return; // Ignore orbit drags
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects([whaleBody, tailFluke, leftFin, rightFin, ...blossoms], false);
+      if (hits.length > 0) {
+        const hit = hits[0].object;
+        statusEl.textContent = 'Selected: ' + (hit.userData.label || 'Dream Element');
+        if (hit.userData.baseScale) {
+          hit.userData.pulse = 1;
+        } else {
+          bodyPulse = 1;
+        }
+      }
+    });
+
+    // Mood & speed controls
+    const moods = {
+      dawn: { bg: '#e9b7c8', light: '#fff0dc', intensity: 1.8 },
+      gold: { bg: '#f4c89b', light: '#ffe5a3', intensity: 2.2 },
+      night: { bg: '#2b2548', light: '#9bc4ff', intensity: 1.3 }
+    };
+
+    function setMood(key, btnId) {
+      const m = moods[key];
+      scene.background.set(m.bg);
+      scene.fog.color.set(m.bg);
+      dirLight.color.set(m.light);
+      dirLight.intensity = m.intensity;
+      document.querySelectorAll('.controls button').forEach((b) => b.classList.remove('active'));
+      document.getElementById(btnId).classList.add('active');
+    }
+
+    document.getElementById('mood-dawn').addEventListener('click', () => setMood('dawn', 'mood-dawn'));
+    document.getElementById('mood-gold').addEventListener('click', () => setMood('gold', 'mood-gold'));
+    document.getElementById('mood-night').addEventListener('click', () => setMood('night', 'mood-night'));
+
+    const speedInput = document.getElementById('speed');
+    document.getElementById('reset-cam').addEventListener('click', () => {
+      camera.position.set(0, 1.4, 7.5);
+      controls.target.set(0, 0.3, 0);
+    });
+
+    // Scroll-driven vertical glide
+    let scrollProgress = 0;
+    window.addEventListener('scroll', () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgress = window.scrollY / maxScroll;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      const speed = parseFloat(speedInput.value);
+
+      whaleGroup.position.y = Math.sin(elapsed * 1.1 * speed) * 0.25 - scrollProgress * 1.2;
+      whaleGroup.rotation.z = Math.sin(elapsed * 1.4 * speed) * 0.05;
+      tailFluke.rotation.x = Math.sin(elapsed * 2.4 * speed) * 0.22;
+      leftFin.rotation.z = 0.5 + Math.sin(elapsed * 1.8 * speed) * 0.14;
+      rightFin.rotation.z = 0.5 - Math.sin(elapsed * 1.8 * speed) * 0.14;
+
+      if (bodyPulse > 0) {
+        bodyPulse = Math.max(0, bodyPulse - 0.03);
+        const s = 1 + Math.sin(bodyPulse * Math.PI) * 0.06;
+        whaleGroup.scale.setScalar(s);
+      } else {
+        whaleGroup.scale.setScalar(1);
+      }
+
+      for (const f of blossoms) {
+        if (f.userData.pulse > 0) {
+          f.userData.pulse = Math.max(0, f.userData.pulse - 0.03);
+          const extra = Math.sin(f.userData.pulse * Math.PI) * 0.35;
+          f.scale.setScalar(f.userData.baseScale + extra);
+        }
+      }
+
+      motes.rotation.y = elapsed * 0.04;
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

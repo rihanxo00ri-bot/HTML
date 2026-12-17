@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Agatho — Creative Universe</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #05020a;
+      --purple: #8B5CF6;
+      --violet: #5B21B6;
+      --ice: #E6FAFF;
+      --cyan: #9BE3F6;
+      --lavender: #8A9CF0;
+      --muted: #a7a1b5;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: white;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow-x: hidden;
+    }
+
+    section {
+      position: relative;
+      width: 100%;
+    }
+
+    /* BACKGROUND ATMOSPHERE */
+
+    .universe {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: .19;
+      animation: ambientMove 16s ease-in-out infinite alternate;
+    }
+
+    .ambient.one {
+      background: #5B21B6;
+      top: -250px;
+      left: -180px;
+    }
+
+    .ambient.two {
+      background: #167dba;
+      right: -220px;
+      top: 150px;
+      animation-delay: -5s;
+    }
+
+    .ambient.three {
+      background: #8B5CF6;
+      bottom: -250px;
+      left: 35%;
+      animation-delay: -9s;
+    }
+
+    @keyframes ambientMove {
+      from {
+        transform: translate3d(-30px, -20px, 0) scale(.9);
+      }
+      to {
+        transform: translate3d(70px, 50px, 0) scale(1.2);
+      }
+    }
+
+    /* FLOATING GLASS OBJECTS */
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(230,250,255,.2);
+      background: radial-gradient(
+        circle at 30% 25%,
+        rgba(230,250,255,.35),
+        rgba(155,227,246,.08) 35%,
+        rgba(139,92,246,.12) 70%,
+        rgba(36,7,71,.1)
+      );
+      box-shadow:
+        inset 0 0 35px rgba(155,227,246,.1),
+        0 0 50px rgba(139,92,246,.1);
+      backdrop-filter: blur(5px);
+      animation: float 9s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 115px;
+      height: 115px;
+      top: 23%;
+      left: 9%;
+    }
+
+    .orb-2 {
+      width: 65px;
+      height: 65px;
+      top: 16%;
+      right: 17%;
+      animation-delay: -3s;
+    }
+
+    .orb-3 {
+      width: 155px;
+      height: 155px;
+      bottom: 16%;
+      right: 7%;
+      animation-delay: -5s;
+    }
+
+    .orb-4 {
+      width: 38px;
+      height: 38px;
+      bottom: 25%;
+      left: 20%;
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-35px) rotate(15deg);
+      }
+    }
+
+    /* MOVING WAVES */
+
+    .wave-container {
+      position: absolute;
+      width: 100%;
+      height: 260px;
+      bottom: 0;
+      left: 0;
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .wave-container svg {
+      width: 200%;
+      height: 100%;
+      animation: waveMove 18s linear infinite;
+    }
+
+    @keyframes waveMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* BACKGROUND GRID */
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      opacity: .12;
+      background-image:
+        linear-gradient(rgba(155,227,246,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155,227,246,.12) 1px, transparent 1px);
+      background-size: 75px 75px;
+      mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black 20%,
+        black 75%,
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    /* HERO */
+
+    .hero {
+      min-height: 100svh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      isolation: isolate;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* NAVIGATION */
+
+    .navbar {
+      width: min(1200px, 90%);
+      height: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 25px;
+      height: 25px;
+      background: linear-gradient(135deg, var(--ice), var(--purple));
+      border-radius: 50%;
+      box-shadow: 0 0 22px rgba(139,92,246,.5);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 38px;
+    }
+
+    .nav-links a {
+      color: #c5c0d1;
+      text-decoration: none;
+      font-family: Inter, sans-serif;
+      font-size: 12px;
+      transition: color .3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    .nav-contact {
+      padding: 12px 22px;
+      border: 1px solid rgba(155,227,246,.35);
+      border-radius: 30px;
+      color: white !important;
+      background: rgba(139,92,246,.08);
+    }
+
+    /* HERO ARTWORK */
+
+    .artwork {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(590px, 85vw);
+      aspect-ratio: 1;
+      z-index: 1;
+      animation: artworkFloat 8s ease-in-out infinite;
+    }
+
+    .artwork svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 0 35px rgba(139,92,246,.2));
+    }
+
+    @keyframes artworkFloat {
+      0%, 100% {
+        transform: translate(-50%, -50%) translateY(0);
+      }
+      50% {
+        transform: translate(-50%, -50%) translateY(-16px);
+      }
+    }
+
+    .orbit {
+      transform-origin: 400px 400px;
+      animation: rotateOrbit 32s linear infinite;
+    }
+
+    .orbit.reverse {
+      animation-direction: reverse;
+      animation-duration: 45s;
+    }
+
+    @keyframes rotateOrbit {
+      to { transform: rotate(360deg); }
+    }
+
+    /* HERO TEXT */
+
+    .hero-copy {
+      position: absolute;
+      z-index: 3;
+      bottom: 12%;
+      width: 100%;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .eyebrow {
+      font-family: Inter, sans-serif;
+      color: var(--cyan);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero-copy h1 {
+      font-size: clamp(3.6rem, 8vw, 7.5rem);
+      font-weight: 600;
+      letter-spacing: -.075em;
+      line-height: .94;
+    }
+
+    .hero-copy h1 span {
+      background: linear-gradient(
+        100deg,
+        #E6FAFF,
+        #9BE3F6 25%,
+        #8A9CF0 55%,
+        #8B5CF6 85%
+      );
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-description {
+      max-width: 440px;
+      margin: 24px auto;
+      font-family: Inter, sans-serif;
+      color: #aaa5b8;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* BUTTON */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 25px;
+      padding: 7px 8px 7px 23px;
+      border: 1px solid rgba(155,227,246,.4);
+      border-radius: 40px;
+      background: linear-gradient(
+        110deg,
+        rgba(36,7,71,.8),
+        rgba(91,33,182,.6)
+      );
+      color: white;
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-decoration: none;
+      transition: .4s;
+    }
+
+    .btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 35px rgba(139,92,246,.35);
+      border-color: var(--ice);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--ice), var(--lavender));
+      color: #240747;
+      font-size: 19px;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      right: 5%;
+      color: #777188;
+      font: 9px Inter, sans-serif;
+      letter-spacing: .2em;
+      writing-mode: vertical-rl;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .scroll-hint::before {
+      content: "";
+      width: 1px;
+      height: 45px;
+      background: linear-gradient(var(--cyan), transparent);
+    }
+
+    /* DIVIDER */
+
+    .section-divider {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(155,227,246,.35),
+        rgba(139,92,246,.5),
+        transparent
+      );
+      box-shadow: 0 0 20px rgba(139,92,246,.15);
+    }
+
+    /* SECOND SECTION */
+
+    .work {
+      min-height: 100vh;
+      padding: 120px 8%;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .work-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 60px;
+      max-width: 1250px;
+      margin: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .work-heading {
+      font-size: clamp(3.5rem, 7vw, 7rem);
+      line-height: .95;
+      letter-spacing: -.07em;
+      font-weight: 600;
+    }
+
+    .work-heading span {
+      display: block;
+      color: var(--purple);
+    }
+
+    .work-info {
+      max-width: 420px;
+      color: #aaa5b8;
+      font: 14px/1.9 Inter, sans-serif;
+      padding-top: 12px;
+    }
+
+    .work-info strong {
+      color: var(--ice);
+      font-weight: 500;
+    }
+
+    .work-grid {
+      max-width: 1250px;
+      margin: 110px auto 0;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 28px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .project {
+      min-height: 380px;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(155,227,246,.13);
+      background: linear-gradient(135deg, #160b2c, #101b34);
+      isolation: isolate;
+    }
+
+    .project::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 40%, rgba(139,92,246,.5), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(155,227,246,.2), transparent 45%);
+      transition: transform .7s;
+      z-index: -1;
+    }
+
+    .project:hover::before {
+      transform: scale(1.3);
+    }
+
+    .project-art {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .project-art svg {
+      width: 70%;
+      height: 70%;
+      transition: transform .7s;
+    }
+
+    .project:hover .project-art svg {
+      transform: scale(1.12) rotate(8deg);
+    }
+
+    .project-label {
+      position: absolute;
+      bottom: 25px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .project-label h3 {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .project-label span {
+      color: var(--cyan);
+      font-size: 12px;
+    }
+
+    .footer {
+      padding: 40px 8%;
+      display: flex;
+      justify-content: space-between;
+      color: #777188;
+      font: 11px Inter, sans-serif;
+      letter-spacing: .08em;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 700px) {
+      .navbar {
+        height: 75px;
+      }
+
+      .nav-links {
+        gap: 15px;
+      }
+
+      .nav-links a:not(.nav-contact) {
+        display: none;
+      }
+
+      .brand {
+        font-size: 13px;
+      }
+
+      .artwork {
+        width: 105vw;
+        top: 40%;
+      }
+
+      .orb-1 {
+        width: 65px;
+        height: 65px;
+      }
+
+      .orb-3 {
+        width: 85px;
+        height: 85px;
+      }
+
+      .hero-copy {
+        bottom: 13%;
+      }
+
+      .hero-copy h1 {
+        font-size: clamp(3.5rem, 13vw, 5rem);
+      }
+
+      .hero-description {
+        max-width: 320px;
+        font-size: 12px;
+      }
+
+      .work {
+        padding: 85px 7%;
+      }
+
+      .work-top {
+        flex-direction: column;
+        gap: 35px;
+      }
+
+      .work-grid {
+        margin-top: 65px;
+        grid-template-columns: 1fr;
+      }
+
+      .project {
+        min-height: 300px;
+      }
+
+      .footer {
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HERO SECTION -->
+
+  <section class="hero">
+
+    <div class="universe">
+      <div class="ambient one"></div>
+      <div class="ambient two"></div>
+      <div class="ambient three"></div>
+
+      <div class="grid-bg"></div>
+
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+      <div class="orb orb-4"></div>
+
+      <div class="wave-container">
+        <svg viewBox="0 0 1600 260" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="waveGradient" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#5B21B6" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#9BE3F6"/>
+              <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 150 C180 20 300 250 500 140 S820 20 1000 140 S1320 250 1600 90"
+            stroke="url(#waveGradient)" stroke-width="2" fill="none"/>
+          <path d="M0 180 C180 50 300 280 500 170 S820 50 1000 170 S1320 280 1600 120"
+            stroke="url(#waveGradient)" stroke-width="1.5" fill="none"/>
+          <path d="M0 110 C180 -20 300 210 500 100 S820 -20 1000 100 S1320 210 1600 50"
+            stroke="url(#waveGradient)" stroke-width="1" fill="none"/>
+          <path d="M0 150 C180 20 300 250 500 140 S820 20 1000 140 S1320 250 1600 90"
+            transform="translate(1600 0)"
+            stroke="url(#waveGradient)" stroke-width="2" fill="none"/>
+          <path d="M0 180 C180 50 300 280 500 170 S820 50 1000 170 S1320 280 1600 120"
+            transform="translate(1600 0)"
+            stroke="url(#waveGradient)" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="hero-content">
+
+      <nav class="navbar">
+        <div class="brand">
+          <div class="brand-icon"></div>
+          STUDIO AGATHO
+        </div>
+
+        <div class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#work">Our Work</a>
+          <a href="#work">About</a>
+          <a href="mailto:hello@example.com" class="nav-contact">Let's Talk ↗</a>
+        </div>
+      </nav>
+
+      <!-- ABSTRACT MATHEMATICAL ARTWORK -->
+
+      <div class="artwork">
+        <svg viewBox="0 0 800 800" fill="none"
+          xmlns="http://www.w3.org/2000/svg">
+
+          <defs>
+            <linearGradient id="purple" x1="100" y1="100" x2="700" y2="700">
+              <stop stop-color="#E6FAFF"/>
+              <stop offset=".35" stop-color="#9BE3F6"/>
+              <stop offset=".7" stop-color="#8A9CF0"/>
+              <stop offset="1" stop-color="#5B21B6"/>
+            </linearGradient>
+
+            <linearGradient id="cyan" x1="700" y1="100" x2="100" y2="700">
+              <stop stop-color="#9BE3F6"/>
+              <stop offset=".35" stop-color="#8A9CF0"/>
+              <stop offset=".7" stop-color="#8B5CF6"/>
+              <stop offset="1" stop-color="#240747"/>
+            </linearGradient>
+
+            <radialGradient id="core">
+              <stop stop-color="#E6FAFF"/>
+              <stop offset=".3" stop-color="#9BE3F6"/>
+              <stop offset=".65" stop-color="#8B5CF6"/>
+              <stop offset="1" stop-color="#240747"/>
+            </radialGradient>
+
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="12"/>
+            </filter>
+          </defs>
+
+          <circle cx="400" cy="400" r="190"
+            fill="#8B5CF6" opacity=".12" filter="url(#glow)"/>
+
+          <g class="orbit">
+            <ellipse cx="400" cy="400" rx="300" ry="115"
+              transform="rotate(35 400 400)"
+              stroke="url(#cyan)" stroke-width="3"/>
+
+            <ellipse cx="400" cy="400" rx="300" ry="115"
+              transform="rotate(-35 400 400)"
+              stroke="url(#purple)" stroke-width="3"/>
+          </g>
+
+          <g class="orbit reverse">
+            <ellipse cx="400" cy="400" rx="245" ry="90"
+              transform="rotate(90 400 400)"
+              stroke="url(#cyan)" stroke-width="2"/>
+
+            <circle cx="400" cy="400" r="270"
+              stroke="url(#purple)" stroke-width="1"
+              stroke-dasharray="3 12"/>
+          </g>
+
+          <path d="M400 100
+            C555 85 680 210 650 345
+            C630 440 520 460 445 385
+            C370 310 270 290 205 370
+            C125 465 200 640 355 680
+            C495 715 650 620 645 485
+            C640 385 545 300 450 320
+            C350 340 300 465 380 530
+            C445 585 555 530 530 450"
+            stroke="url(#purple)" stroke-width="25"
+            stroke-linecap="round"/>
+
+          <path d="M400 100
+            C245 85 120 210 150 345
+            C170 440 280 460 355 385
+            C430 310 530 290 595 370
+            C675 465 600 640 445 680
+            C305 715 150 620 155 485
+            C160 385 255 300 350 320
+            C450 340 500 465 420 530"
+            stroke="url(#cyan)" stroke-width="25"
+            stroke-linecap="round"/>
+
+          <path d="M400 235
+            C490 285 565 370 520 450
+            C475 530 325 530 280 450
+            C235 370 310 285 400 235Z"
+            fill="url(#purple)" opacity=".8"/>
+
+          <path d="M400 235
+            C310 285 235 370 280 450
+            C325 530 475 530 520 450
+            C565 370 490 285 400 235Z"
+            stroke="url(#cyan)" stroke-width="12"
+            opacity=".9"/>
+
+          <circle cx="400" cy="400" r="75"
+            fill="url(#core)" opacity=".9"/>
+          <circle cx="400" cy="400" r="28"
+            fill="#E6FAFF"/>
+          <circle cx="400" cy="400" r="12"
+            fill="#8B5CF6"/>
+
+          <g fill="#E6FAFF">
+            <circle cx="400" cy="100" r="9"/>
+            <circle cx="650" cy="345" r="7"/>
+            <circle cx="150" cy="345" r="7"/>
+            <circle cx="355" cy="680" r="9"/>
+            <circle cx="445" cy="680" r="9"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="hero-copy">
+        <div class="eyebrow">Independent creative universe</div>
+
+        <h1>
+          Branding<br>
+          <span>& Design.</span>
+        </h1>
+
+        <p class="hero-description">
+          We transform imagination into meaningful experiences
+          through creativity, technology and extraordinary design.
+        </p>
+
+        <a href="#work" class="btn">
+          EXPLORE OUR WORLD
+          <span class="btn-icon">↗</span>
+        </a>
+      </div>
+
+      <div class="scroll-hint">SCROLL TO EXPLORE</div>
+
+    </div>
+  </section>
+
+  <div class="section-divider"></div>
+
+  <!-- WORK SECTION -->
+
+  <section class="work" id="work">
+
+    <div class="universe">
+      <div class="ambient one"></div>
+      <div class="ambient two"></div>
+      <div class="grid-bg"></div>
+    </div>
+
+    <div class="work-top">
+
+      <div>
+        <div class="eyebrow">01 / Selected creations</div>
+        <h2 class="work-heading">
+          Our<br>
+          <span>Work.</span>
+        </h2>
+      </div>
+
+      <div class="work-info">
+        <p>
+          <strong>Ideas have no boundaries.</strong>
+          We explore the intersection of art, mathematics,
+          technology and visual storytelling.
+        </p>
+        <br>
+        <p>
+          Every project is an opportunity to create
+          something unexpected, meaningful and timeless.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="work-grid">
+
+      <article class="project">
+        <div class="project-art">
+          <svg viewBox="0 0 400 400" fill="none">
+            <defs>
+              <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#E6FAFF"/>
+                <stop offset=".5" stop-color="#8A9CF0"/>
+                <stop offset="1" stop-color="#5B21B6"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(200 200)">
+              <circle r="110" stroke="url(#p1)" stroke-width="2"/>
+              <circle r="80" stroke="url(#p1)" stroke-width="5"/>
+              <circle r="50" stroke="#9BE3F6" stroke-width="3"/>
+              <path d="M-120 0 C-120 -140 120 -140 120 0 C120 140 -120 140 -120 0Z"
+                stroke="url(#p1)" stroke-width="12"/>
+              <path d="M0 -120 C140 -120 140 120 0 120 C-140 120 -140 -120 0 -120Z"
+                stroke="#9BE3F6" stroke-width="8"/>
+              <circle r="15" fill="#E6FAFF"/>
+            </g>
+          </svg>
+        </div>
+        <div class="project-label">
+          <h3>Digital Dimensions</h3>
+          <span>01 / 03 ↗</span>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="project-art">
+          <svg viewBox="0 0 400 400" fill="none">
+            <defs>
+              <linearGradient id="p2" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#E6FAFF"/>
+                <stop offset=".5" stop-color="#9BE3F6"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#p2)" stroke-width="2">
+              <path d="M200 30 L330 200 L200 370 L70 200Z"/>
+              <path d="M200 80 L290 200 L200 320 L110 200Z"/>
+              <path d="M200 120 L260 200 L200 280 L140 200Z"/>
+              <path d="M70 200 L330 200"/>
+              <path d="M200 30 L200 370"/>
+            </g>
+            <circle cx="200" cy="200" r="22" fill="#E6FAFF"/>
+          </svg>
+        </div>
+        <div class="project-label">
+          <h3>Spatial Experiments</h3>
+          <span>02 / 03 ↗</span>
+        </div>
+      </article>
+
+    </div>
+
+  </section>
+
+  <div class="section-divider"></div>
+
+  <footer class="footer">
+    <span>© 2026 STUDIO AGATHO</span>
+    <span>DESIGNED BEYOND LIMITS.</span>
+    <span>CREATIVITY × TECHNOLOGY</span>
+  </footer>
+
+</body>
+</html>

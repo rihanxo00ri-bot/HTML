@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL Generative Morning Landscape</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000; }
+        #webgl-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; cursor: crosshair; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            uniform float uTime;
+            uniform vec2 uResolution;
+            uniform vec2 uMouse;
+            varying vec2 vUv;
+
+            // --- 1. Math & Noise Functions ---
+            float hash(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
+
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = hash(i);
+                float b = hash(i + vec2(1.0, 0.0));
+                float c = hash(i + vec2(0.0, 1.0));
+                float d = hash(i + vec2(1.0, 1.0));
+                return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+            }
+
+            float fbm(vec2 p) {
+                float value = 0.0;
+                float amp = 0.5;
+                for (int i = 0; i < 5; i++) {
+                    value += amp * noise(p);
+                    p *= 2.0;
+                    amp *= 0.5;
+                }
+                return value;
+            }
+
+            // --- 2. The Generative Scene ---
+            void main() {
+                vec2 uv = vUv;
+                vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
+                
+                // Parallax offset based on mouse
+                float parallax = (uMouse.x - 0.5) * 0.1;
+                
+                // Constants
+                float waterLevel = 0.35; // The horizon line
+                
+                // -- A. SKY --
+                vec3 skyBottom = vec3(1.0, 0.6, 0.3); // Sunrise orange
+                vec3 skyTop = vec3(0.2, 0.5, 0.8);    // Morning blue
+                vec3 color = mix(skyBottom, skyTop, uv.y);
+
+                // -- B. THE SUN (Controlled by Mouse) --
+                vec2 sunPos = uMouse;
+                // Prevent the sun from going below the water level
+                sunPos.y = max(sunPos.y, waterLevel); 
+                
+                float sunDist = distance(uv * aspect, sunPos * aspect);
+                float sunGlow = smoothstep(0.6, 0.0, sunDist);
+                float sunCore = smoothstep(0.08, 0.07, sunDist);
+                
+                vec3 sunColor = vec3(1.0, 0.9, 0.5);
+                // Add glow and sharp core
+                color += sunColor * sunGlow * 0.5;
+                color = mix(color, vec3(1.0, 1.0, 0.9), sunCore);
+
+                // -- C. MOUNTAINS (Layered fBM) --
+                // Background Mountains
+                float mnt1UV = (uv.x + parallax * 0.5) * 3.0;
+                float mountainHeight1 = waterLevel + fbm(vec2(mnt1UV, 1.0)) * 0.3 + 0.1;
+                if(uv.y < mountainHeight1 && uv.y > waterLevel) {
+                    vec3 mntColor = mix(vec3(0.4, 0.3, 0.4), skyBottom, 0.5); // Hazy atmospheric perspective
+                    color = mix(color, mntColor, 1.0);
+                }
+
+                // Foreground Mountains
+                float mnt2UV = (uv.x + parallax * 1.5) * 5.0;
+                float mountainHeight2 = waterLevel + fbm(vec2(mnt2UV, 2.0)) * 0.2;
+                if(uv.y < mountainHeight2 && uv.y > waterLevel) {
+                    vec3 mntColor = mix(vec3(0.1, 0.1, 0.2), skyBottom, 0.3); // Darker, closer
+                    color = mix(color, mntColor, 1.0);
+                }
+
+                // -- D. THE WATER --
+                if(uv.y <= waterLevel) {
+                    // Create a fake 3D perspective by stretching the Y axis toward the horizon
+                    float depth = waterLevel - uv.y;
+                    vec2 waterUV = vec2(uv.x + parallax, 1.0 / (depth + 0.05)); 
+                    
+                    // Add time to make the water flow toward the camera
+                    waterUV.y -= uTime * 1.5;
+                    waterUV.x += uTime * 0.2;
+                    
+                    // Generate water waves
+                    float wNoise = fbm(waterUV);
+                    
+                    // Distort the X coordinate using noise to wobble the sun reflection
+                    float distortedX = uv.x + (wNoise - 0.5) * 0.1 * (1.0 - depth);
+                    
+                    // Base water color (reflecting the sky)
+                    vec3 waterBase = mix(vec3(0.1, 0.2, 0.3), skyBottom, 0.4);
+                    color = mix(waterBase, vec3(1.0), wNoise * 0.1); // Add foam/highlights
+                    
+                    // Sun Reflection on the water
+                    float reflectDist = abs(distortedX - sunPos.x);
+                    // Reflection gets wider and fainter closer to the camera (higher depth)
+                    float reflection = smoothstep(0.08 + depth * 0.2, 0.0, reflectDist);
+                    // Fade out reflection exactly at the horizon line
+                    reflection *= smoothstep(0.0, 0.1, depth); 
+                    
+                    // Add the wobbly glowing reflection to the water
+                    color += sunColor * reflection * 0.9;
+                }
+
+                // Final Output
+                gl_FragColor = vec4(color, 1.0);
+            }
+        `;
+
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const renderer = new THREE.WebGLRenderer({ antialias: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const uniforms = {
+            uTime: { value: 0.0 },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+            uMouse: { value: new THREE.Vector2(0.5, 0.6) } // Start the sun in the middle of the sky
+        };
+
+        const material = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms });
+        scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+        function resize() {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Mouse Interaction
+        const targetMouse = new THREE.Vector2(0.5, 0.6);
+        window.addEventListener('mousemove', (e) => {
+            targetMouse.x = e.clientX / window.innerWidth;
+            targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+        });
+
+        // Touch support for mobile devices
+        window.addEventListener('touchmove', (e) => {
+            targetMouse.x = e.touches[0].clientX / window.innerWidth;
+            targetMouse.y = 1.0 - (e.touches[0].clientY / window.innerHeight);
+        });
+
+        function animate(time) {
+            requestAnimationFrame(animate);
+            uniforms.uTime.value = time * 0.001;
+            
+            // Lerp the mouse/sun for buttery smooth movement
+            uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.05;
+            uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.05;
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scroll Image Sequence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+   <div class="main-page">
+    
+           <nav class="navbar">
+    <ul class="nav-links">
+        <li><a href="#home" class="active">HOME</a></li>
+        <li><a href="#product">PRODUCT</a></li>
+        <li><a href="#features">FEATURES</a></li>
+        <li><a href="#gallery">GALLERY</a></li>
+        <li><a href="#support">SUPPORT</a></li>
+    </ul>
+</nav>
+
+
+
+    <div class="img-bat"><img src="/assets/batman.png" alt=""></div>
+
+
+<div class="hero-banner">
+    <h1>ELBOSIC</h1>
+  
+</div>
+  
+<div class="hero-banner2">
+
+     <p>KEYBOARD FEELS LIKE BUTTER</p> 
+
+</div>
+      
+
+<!-- START OF PARALLAX SECTION -->
+<div class="parallax-container">
+    
+    <!-- Layer 1: Background Sky -->
+    <div class="layer layer-bg">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#0B132B" />
+                    <stop offset="60%" stop-color="#1C2541" />
+                    <stop offset="100%" stop-color="#3A506B" />
+                </linearGradient>
+            </defs>
+            <rect width="1920" height="1080" fill="url(#skyGrad)" />
+            <g fill="#ffffff" opacity="0.6">
+                <circle cx="300" cy="150" r="2" /><circle cx="450" cy="400" r="1.5" /><circle cx="850" cy="220" r="2.5" /><circle cx="1050" cy="100" r="1" /><circle cx="1350" cy="300" r="2" /><circle cx="1700" cy="180" r="1.5" />
+            </g>
+            <circle cx="1500" cy="350" r="120" fill="#FFD166" opacity="0.15" filter="blur(20px)" />
+            <circle cx="1500" cy="350" r="80" fill="#FFD166" opacity="0.8" />
+        </svg>
+    </div>
+
+    <!-- Layer 2: Midground Mountains -->
+    <div class="layer layer-mid">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="midMountainGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#2C3D55" />
+                    <stop offset="100%" stop-color="#1A2639" />
+                </linearGradient>
+            </defs>
+            <path d="M0,650 L250,480 L550,600 L900,380 L1300,580 L1650,450 L1920,620 L1920,1080 L0,1080 Z" fill="url(#midMountainGrad)" opacity="0.9"/>
+            <path d="M0,720 L350,580 L750,700 L1100,520 L1550,680 L1920,570 L1920,1080 L0,1080 Z" fill="#1A2639" />
+        </svg>
+    </div>
+
+    <!-- Layer 3: Foreground Trees -->
+    <div class="layer layer-fg">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+            <path d="M0,850 Q350,750 700,880 T1500,820 Q1750,780 1920,890 L1920,1080 L0,1080 Z" fill="#0B0F19" />
+            <g fill="#0B0F19">
+                <polygon points="150,820 135,730 142,730 130,660 150,660 120,580 180,580 150,660 170,660 158,730 165,730" /><rect x="146" y="820" width="8" height="40" />
+                <polygon points="220,810 210,740 215,740 205,685 220,685 195,620 245,620 220,685 235,685 225,740 230,740" /><rect x="217" y="810" width="6" height="30" />
+                <polygon points="1650,810 1635,710 1642,710 1630,630 1650,630 1620,540 1680,540 1650,630 1670,630 1658,710 1665,710" /><rect x="1646" y="810" width="8" height="50" />
+            </g>
+        </svg>
+    </div>
+
+</div>
+<!-- END OF PARALLAX SECTION -->
+
+
+
+    <div class="wave-container">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,42.4V0Z" class="wave-fill"></path>
+        </svg>
+    </div>
+
+    </div>
+
+
+    
+
+    
+    <!-- 1. The Scroll Track Container -->
+    <div class="scroll-container">
+        
+
+        <!--keyborad detail section-->
+     <div class="cvs-text">
+        <h1 class="canva-banner">THE INCRIDIBLE SPIKER KEYBOARD</h1>
+        <P class="canva-p1">Full Silent featuers load</P>
+        <p class="canva-p2">Butter smooth keypress with multiple functionality and connectivity.</p>
+     </div>
+
+        <!-- 2. The Fixed Visual Canvas -->
+        <canvas id="animation-canvas"></canvas>
+        
+    </div>
+ 
+   <div class="product-area">
+    <div class="section-title">
+        <h2>ENGINEERED FOR PERFECTION</h2>
+    </div>
+    
+    <div class="product-grid">
+        <!-- Card 1 -->
+        <div class="product-card cade1">
+            <div class="card-icon">⚡</div>
+            <h3>Tri-Mode Connection</h3>
+            <p>Switch seamlessly between Bluetooth 5.1, 2.4GHz wireless, and ultra-fast wired USB-C.</p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="product-card cade2">
+            <div class="card-icon">🤫</div>
+            <h3>Silent Linear Switches</h3>
+            <p>Pre-lubed custom switches combined with internal Poron dampening foam for a dead-silent typing experience.</p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="product-card cade3">
+            <div class="card-icon">💎</div>
+            <h3>Premium PBT Keycaps</h3>
+            <p>Durable double-shot PBT keycaps with a matte finish that resists finger oils and never fades.</p>
+        </div>
+    </div>
+
+    <div class="svg-divider">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <!-- Background Layer (Subtle Dark Charcoal Accent) -->
+            <path d="M1200,0L0,60V120H1200Z" class="shape-bg-accent" opacity="0.3"></path>
+            <!-- Foreground Layer (Matches your Product Area Deep Red) -->
+            <path d="M0,0L1200,90V120H0Z" class="shape-bg-main"></path>
+        </svg>
+    </div>
+
+     <h1 class="brand-logo">ELBOSIC</h1>
+    
+</div>
+    <!--Horizontal gsap animation for product showcasing-->
+ <!-- Horizontal gsap animation for product showcasing -->
+<div class="product-list">
+    <div class="head-text">PRODUCTS GALLERY</div>
+
+    <!-- The wrapper that GSAP will slide horizontally -->
+    <div class="gallery-wrapper">
+        <!-- Card 1 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=300&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8a2V5Ym9hcmR8ZW58MHx8MHx8fDA%3D" alt="img1"></div>
+            <h2>Locus MO-2</h2>
+            <p>Metallic black with fully silent keys in a round shape.</p>
+        </div>
+        <!-- Card 2 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://images.unsplash.com/photo-1635987391914-cb84b567e68f?w=300&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGtleWJvYXJkfGVufDB8fDB8fHww" alt="img2"></div>
+            <h2>Aero Strike-X</h2>
+            <p>Ultra-lightweight chassis with optical mechanical speed switches.</p>
+        </div>
+        <!-- Card 3 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWjRakZLfQ8VFkr8fsypHEgKBX5kkRx9h8SCLTNd-aEw&s=10" alt="img3"></div>
+            <h2>Quantum RGB</h2>
+            <p>Per-key programmable dynamic RGB backlighting system.</p>
+        </div>
+        <!-- Card 4 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcToN1mxyWtCOQCZKdmMn1CQnLl3WbAnrvVC0I5SmRjweA&s=10" alt="img4"></div>
+            <h2>Nova Pro 75</h2>
+            <p>75% layout space-saver with an integrated CNC aluminum volume knob.</p>
+        </div>
+        <!-- Card 5 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpCOv--eY8hJf4KuW76qTqk7Sav8Qt6jpZol4eF2DOvw&s=10" alt="img5"></div>
+            <h2>Ghost Stealth</h2>
+            <p>Matte white aesthetics with ultra-silent linear dampeners.</p>
+        </div>
+        <!-- Card 6 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR07zk3slEIcCy5wGJ1X8E6r7daj7LqCCfVFBgY3dPIGw&s=10" alt="img6"></div>
+            <h2>Apex Tactile</h2>
+            <p>Crisp tactile feedback switches designed for maximum typing accuracy.</p>
+        </div>
+        <!-- Card 7 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcUpOR3forR7V_ERV5OhWNXMjrNv74PivY89kEOF3k7w&s=10" alt="img7"></div>
+            <h2>Carbon Forge</h2>
+            <p>Real carbon fiber top plate constructed for extreme durability.</p>
+        </div>
+        <!-- Card 8 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSS907dXutv47qtS3wc9zZqZ1JBGeXGXNUkvl5QGxNHBg&s=10" alt="img8"></div>
+            <h2>Neon Pulse</h2>
+            <p>Cyberpunk-inspired cyberpunk keycap legends with vivid neon hues.</p>
+        </div>
+        <!-- Card 9 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0tTZ2DQhsSbkODzkOfsXtK-oztR97j33aQEmPyeu2JQ&s=10" alt="img9"></div>
+            <h2>Retro Classic</h2>
+            <p>Nostalgic typewriter-style spherical keycaps with modern stems.</p>
+        </div>
+        <!-- Card 10 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ8YT1uMLkCNhRkMSpq9qz5egTk7qz25ThKN9WeXdG7tQ&s=10" alt="img10"></div>
+            <h2>Nomad Mini</h2>
+            <p>Ultra-compact 60% form factor built for mobile setups.</p>
+        </div>
+        <!-- Card 11 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDz-Oqsv8mbAzvaLwSVc_tvkMhr7FckMdpgTWiIChxzw&s=10" alt="img11"></div>
+            <h2>Timber Custom</h2>
+            <p>Genuine walnut wood housing with warm underglow lighting.</p>
+        </div>
+        <!-- Card 12 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKBCDmJCgVgd8OpNAoTyh7el9lgxY5jvGJPsMRlG8qtw&s=10" alt="img12"></div>
+            <h2>Titan Heavy</h2>
+            <p>Solid brass internal weight block offering unmatched desktop stability.</p>
+        </div>
+        <!-- Card 13 -->
+        <div class="items-card">
+            <div class="item-img"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5IhK4WkFaVVEoierxpAwn_dPrTdWJfKW2Fex8MPsd6w&s=10" alt="img13"></div>
+            <h2>Eclipse Void</h2>
+            <p>Deep pitch-black stealth design featuring side-printed legends.</p>
+        </div>
+    </div>
+ 
+    <div class="brand-agenda">brand that sell trust</div>
+          <button class="odr-btn">Purchase Now</button>
+</div>
+
+
+<div class="last-part">
+    <h1>BUILD BY RIHAN</h1>
+    <h2>WELCOME TO</h2>
+    <P>JOURNEY OF CREATIVE DEV.</P>
+</div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Your custom script -->
+    <script src="script.js"></script>
+</body>
+</html>

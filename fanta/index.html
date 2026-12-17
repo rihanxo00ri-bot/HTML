@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fanta Coconut 330ml — 3D Interactive Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #071318;
+      --accent-teal: #00d2c6;
+      --accent-orange: #ff7b00;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at 50% 40%, #0e2c36 0%, var(--bg-dark) 75%);
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* Fixed 3D WebGL Canvas */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 1.5rem 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      background: linear-gradient(to bottom, rgba(7, 19, 24, 0.85), transparent);
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--accent-teal);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-teal);
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-dark);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(0, 210, 198, 0.2);
+      border-top-color: var(--accent-teal);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Page Sections */
+    section {
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      padding: 6rem 8%;
+    }
+
+    /* PAGE 1: HERO & ORBITAL RING */
+    #page-1 {
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      padding-top: 7rem;
+      padding-bottom: 3rem;
+    }
+
+    .hero-header {
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      background: rgba(0, 210, 198, 0.15);
+      border: 1px solid var(--accent-teal);
+      color: var(--accent-teal);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .hero-header h1 span {
+      background: linear-gradient(90deg, #ffffff, var(--accent-teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 5 Orbital Feature Callouts projected from 3D Ring */
+    #ring-labels {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .feature-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      width: 185px;
+      text-align: left;
+      opacity: 0;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .feature-node::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      box-shadow: 0 0 12px var(--accent-teal);
+    }
+
+    .feature-node h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+
+    .feature-node p {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.3;
+    }
+
+    .scroll-cue {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* PAGE 2: GIANT LEFT-OFFSET TILTED CAN + REVEALED TEXT */
+    #page-2 {
+      justify-content: flex-end;
+      min-height: 130vh;
+    }
+
+    .reveal-content {
+      max-width: 540px;
+      width: 100%;
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateX(60px);
+    }
+
+    .reveal-content h2 {
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+
+    .reveal-content h2 span {
+      color: var(--accent-orange);
+    }
+
+    .reveal-content p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 2rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      border-top: 1px solid var(--glass-border);
+      padding-top: 1.5rem;
+    }
+
+    .stat h3 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+    }
+
+    .stat span {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* PAGE 3: NUTRITION & EDITION DETAILS */
+    #page-3 {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(to top, rgba(7, 19, 24, 0.95) 60%, transparent);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.75rem;
+      width: 100%;
+      max-width: 1050px;
+      margin-top: 2.5rem;
+      pointer-events: auto;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 2rem;
+      text-align: left;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent-teal);
+    }
+
+    .card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+      color: var(--accent-teal);
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.6;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      margin-top: 2.5rem;
+      padding: 1rem 2.5rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-teal), #009e95);
+      color: #041014;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      pointer-events: auto;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .cta-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 28px rgba(0, 210, 198, 0.5);
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(7, 19, 24, 0.98);
+    }
+
+    footer a {
+      color: var(--accent-teal);
+      text-decoration: none;
+    }
+
+    @media (max-width: 768px) {
+      #page-2 {
+        justify-content: center;
+        align-items: flex-end;
+        padding-bottom: 4rem;
+      }
+      .feature-node {
+        width: 145px;
+        padding: 0.45rem 0.65rem;
+      }
+    }
+  </style>
+
+  <!-- Import Map for Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Chilling 330ml Fanta Coconut...</p>
+  </div>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="#page-1" class="logo">FANTA<span>COCO</span></a>
+    <ul class="nav-links">
+      <li><a href="#page-1">01. Experience</a></li>
+      <li><a href="#page-2">02. Craft</a></li>
+      <li><a href="#page-3">03. Specs</a></li>
+    </ul>
+  </nav>
+
+  <!-- 3D Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- 5 Orbital Ring Feature Callouts -->
+  <div id="ring-labels">
+    <div class="feature-node" id="node-0">
+      <h4>01. Tropical Coconut</h4>
+      <p>Crisp island coconut essence blended with sparkling citrus.</p>
+    </div>
+    <div class="feature-node" id="node-1">
+      <h4>02. Micro-Condensation</h4>
+      <p>Ice-chilled droplet geometry sculpted onto brushed aluminum.</p>
+    </div>
+    <div class="feature-node" id="node-2">
+      <h4>03. 330ml Sleek Can</h4>
+      <p>Ergonomic slim-profile aluminum body engineered for chill retention.</p>
+    </div>
+    <div class="feature-node" id="node-3">
+      <h4>04. Stay-On Tab</h4>
+      <p>Precision-stamped anodized pull tab with zero-detachment seal.</p>
+    </div>
+    <div class="feature-node" id="node-4">
+      <h4>05. 100% Recyclable</h4>
+      <p>Infinitely recyclable lightweight alloy packaging.</p>
+    </div>
+  </div>
+
+  <!-- PAGE 1: Z-AXIS ENTRANCE + 360 SPIN + 5-POINT RING -->
+  <section id="page-1">
+    <div class="hero-header">
+      <div class="badge">Limited Tropical Edition</div>
+      <h1>Fanta <span>Coconut</span> 330ml</h1>
+    </div>
+    <div class="scroll-cue">Scroll Down to Inspect ↓</div>
+  </section>
+
+  <!-- PAGE 2: GIANT LEFT-OFFSET TILTED CAN + REVEALED COPY -->
+  <section id="page-2">
+    <div class="reveal-content">
+      <div class="badge">Sensory Engineering</div>
+      <h2>Bold Refreshment, <span>Tilted</span> to Perfection.</h2>
+      <p>
+        Every millimeter of the 330ml Fanta Coconut can is built to lock in high-pressure carbonation and tropical aroma. From the beaded condensation layer to the metallic teal finish, experience refreshment up close.
+      </p>
+      <div class="stats-row">
+        <div class="stat">
+          <h3>330ml</h3>
+          <span>Net Volume</span>
+        </div>
+        <div class="stat">
+          <h3>4°C</h3>
+          <span>Serve Temp</span>
+        </div>
+        <div class="stat">
+          <h3>5x</h3>
+          <span>Fizz Lock</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: PRODUCT SPECS & SHOWCASE CARDS -->
+  <section id="page-3">
+    <div class="badge">Product Breakdown</div>
+    <h2 style="font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900;">Inside the Can</h2>
+    <div class="cards-grid">
+      <div class="card">
+        <h3>Flavor Profile</h3>
+        <p>Sweet creamy coconut notes balanced against bright carbonated fizz for a smooth, crisp finish without heavy aftertaste.</p>
+      </div>
+      <div class="card">
+        <h3>Nutrition Facts (330ml)</h3>
+        <p>Energy: 139 kcal • Sugars: 34g • Fat: 0g • Sodium: 0.03g • Best served chilled straight from the can.</p>
+      </div>
+      <div class="card">
+        <h3>3D Asset Craft</h3>
+        <p>High-detail 142.4k triangle mesh featuring realistic water droplets, PBR specular glossiness, and normal-mapped aluminum.</p>
+      </div>
+    </div>
+    <a href="#page-1" class="cta-btn">Replay 360° Intro ↑</a>
+  </section>
+
+  <!-- Required CC-BY-NC-4.0 Attribution for Sketchfab Model -->
+  <footer>
+    3D Model: <a href="https://sketchfab.com/3d-models/330ml-can-of-fanta-coconut-8ed00b819e944ef48f28267ccddd16be" target="_blank" rel="noopener">"330ml can of Fanta Coconut"</a> by <a href="https://sketchfab.com/danielweinlein" target="_blank" rel="noopener">Daniel Weinlein</a>, licensed under <a href="http://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC-BY-NC-4.0</a>.
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ==========================================
+    // 1. CONFIGURATION
+    // ==========================================
+    const MODEL_PATH = './fanta_can.glb'; // <-- Rename your downloaded .glb to this
+
+    // ==========================================
+    // 2. SCENE, CAMERA & RENDERER
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 9);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    container.appendChild(renderer.domElement);
+
+    // Metallic reflections for aluminum can & water droplets
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // Studio Lighting
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    keyLight.position.set(5, 8, 7);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x00d2c6, 2.0);
+    rimLight.position.set(-6, 3, -5);
+    scene.add(rimLight);
+
+    const warmFill = new THREE.PointLight(0xff7b00, 1.5, 20);
+    warmFill.position.set(4, -3, 4);
+    scene.add(warmFill);
+
+    // ==========================================
+    // 3. GROUPS FOR CAN & 5-POINT ORBITAL RING
+    // ==========================================
+    const masterGroup = new THREE.Group(); // Controlled by Z-entrance & ScrollTrigger
+    scene.add(masterGroup);
+
+    const spinGroup = new THREE.Group(); // Controlled by 360° intro & idle spin
+    masterGroup.add(spinGroup);
+
+    // Circular Ring + 5 Feature Points
+    const ringGroup = new THREE.Group();
+    ringGroup.scale.set(0, 0, 0); // Hidden initially
+    masterGroup.add(ringGroup);
+
+    const RING_RADIUS = 2.35;
+    const ringGeo = new THREE.TorusGeometry(RING_RADIUS, 0.018, 16, 120);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0x00d2c6,
+      emissive: 0x00d2c6,
+      emissiveIntensity: 0.7,
+      roughness: 0.2,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.85
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = Math.PI * 0.42; // Tilted orbital ring
+    ringMesh.rotation.y = -0.15;
+    ringGroup.add(ringMesh);
+
+    // Create 5 glowing 3D points evenly spaced around the circular ring
+    const pointAnchors = [];
+    const pointGeo = new THREE.SphereGeometry(0.085, 24, 24);
+    const pointMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      emissive: 0x00fff0,
+      emissiveIntensity: 1.5
+    });
+
+    for (let i = 0; i < 5; i++) {
+      const angle = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      const anchor = new THREE.Mesh(pointGeo, pointMat);
+      anchor.position.set(
+        Math.cos(angle) * RING_RADIUS,
+        Math.sin(angle) * RING_RADIUS,
+        0
+      );
+      ringMesh.add(anchor);
+      pointAnchors.push(anchor);
+    }
+
+    // ==========================================
+    // 4. LOAD THE .GLB MODEL
+    // ==========================================
+    const loader = new GLTFLoader();
+    let ringsVisible = false;
+
+    loader.load(
+      MODEL_PATH,
+      (gltf) => {
+        const model = gltf.scene;
+
+        // Auto-center and normalize the model's 11.54-unit height to ~3.4 scene units
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        const maxDim = Math.max(size.x, size.y, size.z);
+        const scaleFactor = 3.4 / maxDim;
+        model.scale.setScalar(scaleFactor);
+
+        // Re-center after scaling
+        model.position.sub(center.multiplyScalar(scaleFactor));
+        spinGroup.add(model);
+
+        // Hide loader & start intro sequence
+        document.getElementById('loader').classList.add('hidden');
+        playIntroAnimation();
+        setupScrollAnimations();
+      },
+      undefined,
+      (error) => {
+        console.error('Error loading GLB:', error);
+        document.querySelector('#loader p').innerHTML =
+          'Could not load <b>fanta_can.glb</b>.<br/>Make sure it is in the same folder and served via a local server.';
+      }
+    );
+
+    // ==========================================
+    // 5. PAGE LOAD ANIMATION SEQUENCE
+    //    Step 1: Z-axis small -> large
+    //    Step 2: 360-degree rotation
+    //    Step 3: Circular ring + 5 feature points appear
+    // ==========================================
+    function playIntroAnimation() {
+      // Start far back on Z-axis & scaled small
+      masterGroup.position.set(0, 0, -28);
+      masterGroup.scale.set(0.15, 0.15, 0.15);
+
+      const tl = gsap.timeline();
+
+      // 1. Fly in along Z-axis from small to large
+      tl.to(masterGroup.position, {
+        z: 0,
+        duration: 1.5,
+        ease: 'power3.out'
+      })
+      .to(masterGroup.scale, {
+        x: 1,
+        y: 1,
+        z: 1,
+        duration: 1.5,
+        ease: 'power3.out'
+      }, '<')
+
+      // 2. Rotate 360 degrees (2 * Math.PI)
+      .to(spinGroup.rotation, {
+        y: Math.PI * 2,
+        duration: 1.6,
+        ease: 'power2.inOut'
+      }, '-=0.2')
+
+      // 3. Expand circular ring & reveal the 5 feature nodes + Hero title
+      .to(ringGroup.scale, {
+        x: 1,
+        y: 1,
+        z: 1,
+        duration: 0.9,
+        ease: 'back.out(1.6)',
+        onStart: () => {
+          ringsVisible = true;
+          gsap.to('.feature-node', {
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.1
+          });
+          gsap.to('.hero-header', {
+            opacity: 1,
+            y: 0,
+            duration: 0.8
+          });
+        }
+      }, '-=0.4');
+    }
+
+    // ==========================================
+    // 6. SCROLL ANIMATIONS (PAGE 1 -> PAGE 2 -> PAGE 3)
+    // ==========================================
+    function setupScrollAnimations() {
+      // Scroll from Page 1 to Page 2:
+      // - Fade out the 5-point ring
+      // - Scale can up VERY LARGE
+      // - Move it to the LEFT so half goes off-screen
+      // - Tilt the can dramatically
+      const scrollTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#page-2',
+          start: 'top bottom',
+          end: 'center center',
+          scrub: 1.2
+        }
+      });
+
+      scrollTl
+        .to(ringGroup.scale, { x: 0, y: 0, z: 0, duration: 0.3 }, 0)
+        .to('.feature-node', { opacity: 0, duration: 0.25 }, 0)
+        .to(masterGroup.scale, {
+          x: 2.35,
+          y: 2.35,
+          z: 2.35,
+          duration: 1
+        }, 0)
+        .to(masterGroup.position, {
+          x: -3.8, // Shifts left so half the giant can extends outside the left edge
+          y: -0.6,
+          z: 1.2,
+          duration: 1
+        }, 0)
+        .to(masterGroup.rotation, {
+          z: -0.38, // Dramatic tilt
+          x: 0.18,
+          y: 0.6,
+          duration: 1
+        }, 0);
+
+      // Reveal Page 2 text once can settles on the left
+      gsap.to('.reveal-content', {
+        opacity: 1,
+        x: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#page-2',
+          start: 'top 45%',
+          toggleActions: 'play none none reverse'
+        }
+      });
+
+      // Scroll from Page 2 to Page 3: Tuck can cleanly behind specs section
+      gsap.to(masterGroup.position, {
+        y: 5.5,
+        opacity: 0,
+        scrollTrigger: {
+          trigger: '#page-3',
+          start: 'top bottom',
+          end: 'top top',
+          scrub: 1
+        }
+      });
+    }
+
+    // ==========================================
+    // 7. PROJECT 3D RING POINTS TO 2D SCREEN LABELS
+    // ==========================================
+    const tempVec = new THREE.Vector3();
+    const domNodes = [0, 1, 2, 3, 4].map((i) => document.getElementById(`node-${i}`));
+
+    function updateFeatureLabels() {
+      if (!ringsVisible || ringGroup.scale.x < 0.05) return;
+
+      pointAnchors.forEach((anchor, idx) => {
+        anchor.getWorldPosition(tempVec);
+        tempVec.project(camera);
+
+        const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-tempVec.y * 0.5 + 0.5) * window.innerHeight;
+
+        const el = domNodes[idx];
+        el.style.left = `${x}px`;
+        el.style.top = `${y + 38}px`;
+      });
+    }
+
+    // ==========================================
+    // 8. RENDER LOOP & RESIZE
+    // ==========================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+
+      // Gentle continuous idle rotation on the can & orbital ring
+      spinGroup.rotation.y += delta * 0.25;
+      ringMesh.rotation.z += delta * 0.15;
+
+      updateFeatureLabels();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

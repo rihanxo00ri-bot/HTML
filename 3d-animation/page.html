@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sketchbook Page Flip</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e5eaef;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    h1 {
+      margin-bottom: 2.5rem;
+      color: #111;
+      font-size: 2.5rem;
+      font-weight: 400;
+      letter-spacing: -0.5px;
+    }
+
+    .wrapper {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+    }
+
+    /* Book Stage */
+    .book-stage {
+      position: relative;
+      width: 640px;
+      height: 420px;
+      perspective: 2000px;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      background: #f7f4ed;
+    }
+
+    /* Base static left and right halves */
+    .page-half {
+      position: absolute;
+      top: 0;
+      width: 320px;
+      height: 100%;
+      overflow: hidden;
+      background-size: 640px 420px;
+      background-repeat: no-repeat;
+      background-color: #f7f4ed;
+    }
+
+    .page-half.left {
+      left: 0;
+      background-position: left top;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
+    }
+
+    .page-half.right {
+      right: 0;
+      background-position: right top;
+      border-top-right-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    /* Center Spine Crease Overlay */
+    .spine-shadow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(0,0,0,0.06), rgba(0,0,0,0) 50%, rgba(0,0,0,0.06));
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Animated Flipping Flap */
+    .flip-flap {
+      position: absolute;
+      top: 0;
+      width: 320px;
+      height: 100%;
+      transform-style: preserve-3d;
+      z-index: 5;
+      display: none;
+    }
+
+    .flip-flap .face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background-size: 640px 420px;
+      background-repeat: no-repeat;
+      background-color: #f7f4ed;
+    }
+
+    .flip-flap .face.front {
+      z-index: 2;
+    }
+
+    .flip-flap .face.back {
+      transform: rotateY(180deg);
+      z-index: 1;
+    }
+
+    /* Dynamic Shadow on flipping page */
+    .flap-shadow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.25), transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Buttons */
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: #999;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+      padding: 10px;
+    }
+
+    .nav-btn:hover {
+      color: #111;
+      transform: scale(1.15);
+    }
+
+    /* Caption */
+    .caption {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #888;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sketchbook</h1>
+
+  <div class="wrapper">
+    <button class="nav-btn" id="prevBtn">&lsaquo;</button>
+
+    <div class="book-stage" id="bookStage">
+      <!-- Static left and right page halves -->
+      <div class="page-half left" id="baseLeft"></div>
+      <div class="page-half right" id="baseRight"></div>
+      <div class="spine-shadow"></div>
+
+      <!-- Active flipping flap -->
+      <div class="flip-flap" id="flipFlap">
+        <div class="face front" id="flapFront"></div>
+        <div class="face back" id="flapBack"></div>
+        <div class="flap-shadow" id="flapShadow"></div>
+      </div>
+    </div>
+
+    <button class="nav-btn" id="nextBtn">&rsaquo;</button>
+  </div>
+
+  <div class="caption" id="captionText">OSAKA CASTLE</div>
+
+  <script>
+    // Sample high-quality sketchbook spread images matching the layout
+    const slides = [
+      {
+        title: "OSAKA CASTLE",
+        img: "https://images.unsplash.com/photo-1590559899731-a382839e5549?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "KYOTO TEMPLE",
+        img: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "MT. FUJI SKETCH",
+        img: "https://images.unsplash.com/photo-1578637387939-43c525550085?auto=format&fit=crop&w=1200&q=80"
+      }
+    ];
+
+    let currentIndex = 0;
+    let isAnimating = false;
+
+    const baseLeft = document.getElementById('baseLeft');
+    const baseRight = document.getElementById('baseRight');
+    const flipFlap = document.getElementById('flipFlap');
+    const flapFront = document.getElementById('flapFront');
+    const flapBack = document.getElementById('flapBack');
+    const flapShadow = document.getElementById('flapShadow');
+    const captionEl = document.getElementById('captionText');
+
+    function renderSpread(element, imgUrl, side) {
+      element.style.backgroundImage = `url('${imgUrl}')`;
+      element.style.backgroundPosition = side === 'left' ? 'left top' : 'right top';
+    }
+
+    // Initialize initial state
+    function init() {
+      renderSpread(baseLeft, slides[currentIndex].img, 'left');
+      renderSpread(baseRight, slides[currentIndex].img, 'right');
+      captionEl.textContent = slides[currentIndex].title;
+    }
+
+    function flipPage(direction) {
+      if (isAnimating) return;
+
+      const nextIndex = direction === 'next' 
+        ? (currentIndex + 1) % slides.length 
+        : (currentIndex - 1 + slides.length) % slides.length;
+
+      isAnimating = true;
+
+      const currentImg = slides[currentIndex].img;
+      const nextImg = slides[nextIndex].img;
+
+      if (direction === 'next') {
+        // Setup flap on right side flipping to left
+        flipFlap.style.left = '320px';
+        flipFlap.style.transformOrigin = 'left center';
+
+        renderSpread(baseLeft, currentImg, 'left');
+        renderSpread(baseRight, nextImg, 'right');
+
+        renderSpread(flapFront, currentImg, 'right');
+        renderSpread(flapBack, nextImg, 'left');
+
+        gsap.set(flipFlap, { rotationY: 0, display: 'block' });
+        gsap.set(flapShadow, { opacity: 0, background: 'linear-gradient(to right, rgba(0,0,0,0.3), transparent)' });
+
+        // Flip animation timeline
+        const tl = gsap.timeline({
+          onComplete: () => {
+            renderSpread(baseLeft, nextImg, 'left');
+            flipFlap.style.display = 'none';
+            currentIndex = nextIndex;
+            captionEl.textContent = slides[currentIndex].title;
+            isAnimating = false;
+          }
+        });
+
+        tl.to(flipFlap, { rotationY: -180, duration: 0.8, ease: 'power2.inOut' })
+          .to(flapShadow, { opacity: 0.6, duration: 0.4, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 0);
+
+      } else {
+        // Setup flap on left side flipping to right
+        flipFlap.style.left = '0px';
+        flipFlap.style.transformOrigin = 'right center';
+
+        renderSpread(baseLeft, nextImg, 'left');
+        renderSpread(baseRight, currentImg, 'right');
+
+        renderSpread(flapFront, currentImg, 'left');
+        renderSpread(flapBack, nextImg, 'right');
+
+        gsap.set(flipFlap, { rotationY: 0, display: 'block' });
+        gsap.set(flapShadow, { opacity: 0, background: 'linear-gradient(to left, rgba(0,0,0,0.3), transparent)' });
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            renderSpread(baseRight, nextImg, 'right');
+            flipFlap.style.display = 'none';
+            currentIndex = nextIndex;
+            captionEl.textContent = slides[currentIndex].title;
+            isAnimating = false;
+          }
+        });
+
+        tl.to(flipFlap, { rotationY: 180, duration: 0.8, ease: 'power2.inOut' })
+          .to(flapShadow, { opacity: 0.6, duration: 0.4, yoyo: true, repeat: 1, ease: 'power1.inOut' }, 0);
+      }
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => flipPage('next'));
+    document.getElementById('prevBtn').addEventListener('click', () => flipPage('prev'));
+
+    init();
+  </script>
+</body>
+</html>

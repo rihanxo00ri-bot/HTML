@@ -1,0 +1,2337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080611">
+<title>AGATHO — A Living Mathematical Universe</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+:root {
+  --bg: #080611;
+  --surface: #100c20;
+  --purple: #5B21B6;
+  --violet: #8B5CF6;
+  --lavender: #8A9CF0;
+  --cyan: #9BE3F6;
+  --ice: #E6FAFF;
+  --muted: #9690a7;
+  --line: rgba(230,250,255,.12);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #5B21B6 #080611;
+}
+
+body {
+  background: var(--bg);
+  color: white;
+  font-family: 'Manrope', sans-serif;
+  overflow-x: hidden;
+}
+
+body, a, button {
+  cursor: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: var(--violet);
+  color: white;
+}
+
+/* =================================
+   ATMOSPHERE
+================================= */
+
+#atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 35%, #171027 0%, transparent 55%),
+    #080611;
+}
+
+.ambient {
+  position: absolute;
+  width: 55vw;
+  height: 55vw;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: .15;
+  will-change: transform;
+}
+
+.ambient.one {
+  background: #6a2bce;
+  top: -35%;
+  left: -20%;
+}
+
+.ambient.two {
+  background: #087c9e;
+  top: 20%;
+  right: -35%;
+}
+
+.ambient.three {
+  background: #49209b;
+  bottom: -45%;
+  left: 25%;
+}
+
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.background-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .07;
+  background-image:
+    linear-gradient(rgba(155,227,246,.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155,227,246,.2) 1px, transparent 1px);
+  background-size: 90px 90px;
+  mask-image: linear-gradient(transparent, black 25%, black 75%, transparent);
+}
+
+/* =================================
+   CUSTOM CURSOR
+================================= */
+
+.cursor,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cursor {
+  width: 5px;
+  height: 5px;
+  background: var(--ice);
+}
+
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(155,227,246,.6);
+  transition: width .25s, height .25s, background .25s;
+}
+
+.cursor-ring.active {
+  width: 60px;
+  height: 60px;
+  background: rgba(139,92,246,.12);
+  border-color: var(--violet);
+}
+
+@media (hover: none) {
+  .cursor, .cursor-ring {
+    display: none;
+  }
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+.nav-wrap {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  width: 100%;
+  padding: 20px 6%;
+  transition: padding .4s;
+}
+
+.nav-wrap.scrolled {
+  padding-top: 10px;
+}
+
+.navbar {
+  max-width: 1450px;
+  margin: auto;
+  height: 66px;
+  padding: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(12,9,24,.6);
+  backdrop-filter: blur(24px);
+  transition: .4s;
+}
+
+.nav-wrap.scrolled .navbar {
+  background: rgba(12,9,24,.94);
+  border-color: rgba(155,227,246,.2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+.brand-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--ice),
+    var(--cyan),
+    var(--violet),
+    var(--purple),
+    var(--ice)
+  );
+  position: relative;
+  box-shadow: 0 0 20px rgba(139,92,246,.45);
+}
+
+.brand-icon::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #100b1e;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-links a {
+  font-size: 11px;
+  color: #b6b0c4;
+  transition: color .3s;
+}
+
+.nav-links a:hover {
+  color: var(--ice);
+}
+
+.nav-contact {
+  padding: 12px 19px;
+  border: 1px solid rgba(155,227,246,.3);
+  border-radius: 8px;
+  color: var(--ice) !important;
+  background: rgba(139,92,246,.1);
+}
+
+/* =================================
+   HERO
+================================= */
+
+.hero {
+  min-height: 850px;
+  height: 100svh;
+  max-height: 1150px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-inner {
+  width: 88%;
+  max-width: 1450px;
+  margin: 65px auto 0;
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: center;
+  gap: 15px;
+  position: relative;
+  z-index: 3;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 4;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: .3em;
+  margin-bottom: 35px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.hero h1 {
+  font-size: clamp(65px, 7.8vw, 115px);
+  line-height: .95;
+  letter-spacing: -.085em;
+  font-weight: 600;
+}
+
+.gradient-text {
+  display: block;
+  background: linear-gradient(
+    100deg,
+    #E6FAFF,
+    #9BE3F6 36%,
+    #8A9CF0 67%,
+    #8B5CF6
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.hero-description {
+  margin-top: 32px;
+  max-width: 410px;
+  color: var(--muted);
+  font: 14px/2 'DM Sans', sans-serif;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-top: 38px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 23px;
+  padding: 7px 8px 7px 23px;
+  border-radius: 50px;
+  background: linear-gradient(110deg, #5B21B6, #8B5CF6);
+  border: 1px solid rgba(230,250,255,.3);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  transition: .4s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 45px rgba(139,92,246,.35);
+}
+
+.btn-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  background: var(--ice);
+  color: #240747;
+  font-size: 20px;
+}
+
+.secondary-link {
+  font-size: 11px;
+  color: #aaa5b8;
+  transition: .3s;
+}
+
+.secondary-link:hover {
+  color: var(--ice);
+}
+
+/* =================================
+   THREE.JS CANVAS
+================================= */
+
+#universe {
+  width: 100%;
+  height: 100%;
+  min-height: 580px;
+  position: relative;
+  touch-action: pan-y;
+}
+
+#universe canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art-label {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: rgba(230,250,255,.65);
+}
+
+.art-label.top {
+  top: 16%;
+  right: 3%;
+}
+
+.art-label.bottom {
+  bottom: 15%;
+  left: 7%;
+}
+
+.art-label span {
+  color: var(--cyan);
+}
+
+/* =================================
+   FLOATING DATA
+================================= */
+
+.hero-bottom {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 30px;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #817b91;
+  font: 9px 'DM Sans', sans-serif;
+  letter-spacing: .18em;
+}
+
+.scroll-indicator {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.scroll-line {
+  width: 55px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+}
+
+/* =================================
+   WAVES
+================================= */
+
+.wave-divider {
+  height: 150px;
+  overflow: hidden;
+  position: relative;
+  margin-top: -40px;
+  pointer-events: none;
+}
+
+.wave-divider svg {
+  width: 200%;
+  height: 100%;
+  animation: waveMove 24s linear infinite;
+}
+
+@keyframes waveMove {
+  to { transform: translateX(-50%); }
+}
+
+/* =================================
+   ABOUT
+================================= */
+
+.about {
+  padding: 130px 8% 150px;
+  position: relative;
+}
+
+.about-inner {
+  max-width: 1350px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  align-items: end;
+  gap: 90px;
+}
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: .3em;
+  color: var(--cyan);
+  margin-bottom: 30px;
+}
+
+.about h2 {
+  font-size: clamp(48px, 7vw, 95px);
+  line-height: .98;
+  letter-spacing: -.075em;
+  font-weight: 600;
+}
+
+.about h2 span {
+  display: block;
+  background: linear-gradient(90deg, var(--ice), var(--lavender), var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.about-text {
+  max-width: 400px;
+  font: 14px/2 'DM Sans', sans-serif;
+  color: var(--muted);
+  padding-bottom: 8px;
+}
+
+.about-text strong {
+  color: var(--ice);
+  font-weight: 500;
+}
+
+/* =================================
+   STATS
+================================= */
+
+.stats {
+  padding: 35px 8% 100px;
+}
+
+.stats-inner {
+  max-width: 1350px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.stat {
+  padding: 40px 20px;
+  border-right: 1px solid var(--line);
+}
+
+.stat:last-child {
+  border-right: 0;
+}
+
+.stat-number {
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -.06em;
+  background: linear-gradient(90deg, var(--ice), var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.stat p {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 10px;
+  letter-spacing: .12em;
+}
+
+/* =================================
+   PROJECTS
+================================= */
+
+.projects {
+  padding: 100px 8% 150px;
+}
+
+.projects-inner {
+  max-width: 1400px;
+  margin: auto;
+}
+
+.projects-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 50px;
+}
+
+.projects-header h2 {
+  font-size: clamp(38px, 5vw, 65px);
+  letter-spacing: -.07em;
+}
+
+.projects-header p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+
+.math-lab {
+  position: absolute;
+  z-index: 10;
+  bottom: 5%;
+  right: 2%;
+  width: 290px;
+  padding: 17px;
+  border: 1px solid rgba(155,227,246,.2);
+  border-radius: 12px;
+  background: rgba(12,9,24,.75);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 15px 60px rgba(0,0,0,.25);
+}
+
+.lab-heading,
+.lab-footer {
+  display: flex;
+  justify-content: space-between;
+  font: 8px 'DM Sans', sans-serif;
+  letter-spacing: .15em;
+  color: #9690a7;
+}
+
+.lab-status {
+  color: #9BE3F6;
+}
+
+.equation-display {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 23px 0;
+}
+
+.equation-symbol {
+  font-family: Georgia, serif;
+  font-size: 35px;
+  font-style: italic;
+  color: #9BE3F6;
+}
+
+.equation-display > span:last-child {
+  font-size: 9px;
+  letter-spacing: .13em;
+  color: #E6FAFF;
+}
+
+.equation-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.equation-btn {
+  border: 1px solid rgba(155,227,246,.13);
+  background: rgba(139,92,246,.06);
+  padding: 11px 8px;
+  color: #9690a7;
+  font-size: 8px;
+  letter-spacing: .1em;
+  border-radius: 5px;
+  transition: .3s;
+}
+
+.equation-btn:hover,
+.equation-btn.active {
+  border-color: #9BE3F6;
+  color: #E6FAFF;
+  background: rgba(139,92,246,.2);
+}
+
+.lab-footer {
+  padding-top: 15px;
+  margin-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+
+@media(max-width: 900px) {
+  .math-lab {
+    position: relative;
+    bottom: auto;
+    right: auto;
+    margin: 0 auto 35px;
+    width: min(90%, 350px);
+  }
+
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+
+.project-grid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 25px;
+}
+
+.project-card {
+  height: 490px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  background: #100c20;
+  transition: transform .5s, border-color .5s;
+}
+
+.project-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(155,227,246,.45);
+}
+
+.project-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.project-art.one {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(139,92,246,.25), transparent 65%),
+    linear-gradient(135deg, #1c1034, #091c2d);
+}
+
+.project-art.two {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(155,227,246,.22), transparent 65%),
+    linear-gradient(135deg, #101d35, #190e2c);
+}
+
+.project-art svg {
+  width: 80%;
+  height: 80%;
+  transition: transform .8s;
+}
+
+.project-card:hover .project-art svg {
+  transform: scale(1.12) rotate(8deg);
+}
+
+.project-info {
+  position: absolute;
+  bottom: 28px;
+  left: 30px;
+  right: 30px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.project-info h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.project-info p {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+
+.project-index {
+  font-size: 11px;
+  color: var(--cyan);
+}
+
+/* =================================
+   CONTACT
+================================= */
+
+.contact {
+  padding: 140px 7%;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(91,33,182,.12),
+    rgba(20,12,43,.3)
+  );
+}
+
+.contact h2 {
+  font-size: clamp(55px, 9vw, 120px);
+  letter-spacing: -.09em;
+  line-height: .95;
+  font-weight: 600;
+}
+
+.contact h2 span {
+  display: block;
+  background: linear-gradient(90deg, var(--ice), var(--cyan), var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.contact p {
+  color: var(--muted);
+  font: 13px/2 'DM Sans', sans-serif;
+  margin: 30px auto;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 35px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  color: #888296;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.footer-brand {
+  font-weight: 800;
+  color: var(--ice);
+  letter-spacing: .2em;
+}
+
+/* =================================
+   ANIMATIONS
+================================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media(max-width: 900px) {
+  .hero {
+    height: auto;
+    min-height: 1100px;
+    max-height: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding-top: 115px;
+    gap: 0;
+  }
+
+  .hero-copy {
+    order: 2;
+  }
+
+  #universe {
+    order: 1;
+    min-height: 480px;
+    height: 500px;
+  }
+
+  .eyebrow {
+    justify-content: center;
+  }
+
+  .hero-description {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .about-inner {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .project-card {
+    height: 380px;
+  }
+}
+
+@media(max-width: 600px) {
+  .nav-wrap {
+    padding: 12px 4%;
+  }
+
+  .navbar {
+    height: 58px;
+    padding: 0 13px;
+  }
+
+  .brand {
+    font-size: 10px;
+  }
+
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links a:not(.nav-contact) {
+    display: none;
+  }
+
+  .nav-contact {
+    font-size: 9px !important;
+    padding: 10px 12px;
+  }
+
+  .hero {
+    min-height: 940px;
+  }
+
+  .hero-inner {
+    width: 94%;
+    padding-top: 90px;
+  }
+
+  #universe {
+    min-height: 370px;
+    height: 390px;
+  }
+
+  .hero h1 {
+    font-size: clamp(57px, 14vw, 78px);
+  }
+
+  .hero-description {
+    font-size: 12px;
+    max-width: 330px;
+  }
+
+  .hero-actions {
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hero-bottom {
+    font-size: 8px;
+    bottom: 18px;
+  }
+
+  .hero-bottom > span:last-child {
+    display: none;
+  }
+
+  .art-label {
+    font-size: 7px;
+  }
+
+  .about {
+    padding: 90px 7%;
+  }
+
+  .about h2 {
+    font-size: 55px;
+  }
+
+  .stats {
+    padding: 20px 7% 70px;
+  }
+
+  .stats-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .stat {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 25px 10px;
+  }
+
+  .stat:last-child {
+    border-bottom: 0;
+  }
+
+  .projects {
+    padding: 70px 7% 90px;
+  }
+
+  .projects-header {
+    flex-direction: column;
+    align-items: start;
+    gap: 15px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card {
+    height: 350px;
+  }
+
+  .contact {
+    padding: 100px 7%;
+  }
+
+  footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+
+<div id="atmosphere">
+  <div class="ambient one"></div>
+  <div class="ambient two"></div>
+  <div class="ambient three"></div>
+  <div class="background-grid"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<!-- NAVIGATION -->
+
+<header class="nav-wrap">
+  <nav class="navbar">
+
+    <a href="#home" class="brand">
+      <span class="brand-icon"></span>
+      AGATHO
+    </a>
+
+    <div class="nav-links">
+      <a href="#home">Universe</a>
+      <a href="#about">Philosophy</a>
+      <a href="#projects">Experiments</a>
+      <a href="#contact" class="nav-contact">Let's Connect ↗</a>
+    </div>
+
+  </nav>
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <div class="hero-inner">
+
+    <div class="hero-copy">
+
+      <div class="eyebrow">
+        A LIVING MATHEMATICAL UNIVERSE
+      </div>
+
+      <h1>
+        Beyond
+        <span class="gradient-text">Reality.</span>
+      </h1>
+
+      <p class="hero-description">
+        Where mathematics becomes art, physics becomes
+        motion, and imagination takes another dimension.
+        Explore the beauty hidden inside the unknown.
+      </p>
+
+      <div class="hero-actions">
+
+        <a href="#projects" class="primary-btn">
+          EXPLORE THE UNKNOWN
+          <span class="btn-icon">↗</span>
+        </a>
+
+        <a href="#about" class="secondary-link">
+          Our philosophy →
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- LIVE 3D UNIVERSE -->
+
+    <div id="universe">
+
+      <div class="art-label top">
+        <span>01</span> / GENERATIVE SYSTEM
+      </div>
+
+      <div class="art-label bottom">
+        INTERACTIVE GEOMETRY <span>● LIVE</span>
+      </div>
+
+    </div>
+
+
+<div class="math-lab">
+  <div class="lab-heading">
+    <span>LIVE GENERATIVE ENGINE</span>
+    <span class="lab-status">● ONLINE</span>
+  </div>
+
+  <div class="equation-display">
+    <span class="equation-symbol">ƒ(x)</span>
+    <span id="equation-name">ICOSAHEDRAL FIELD</span>
+  </div>
+
+  <div class="equation-options">
+    <button class="equation-btn active" data-shape="ico">
+      01 / FRACTAL
+    </button>
+    <button class="equation-btn" data-shape="torus">
+      02 / TORUS
+    </button>
+    <button class="equation-btn" data-shape="knot">
+      03 / KNOT
+    </button>
+    <button class="equation-btn" data-shape="wave">
+      04 / WAVE
+    </button>
+  </div>
+
+  <div class="lab-footer">
+    <span>GEOMETRY GENERATOR</span>
+    <span>CHANGE PARAMETERS ↗</span>
+  </div>
+</div>
+
+
+  </div>
+
+  <div class="hero-bottom">
+
+    <span>ART × MATHEMATICS × TECHNOLOGY</span>
+
+    <div class="scroll-indicator">
+      SCROLL TO EXPLORE
+      <span class="scroll-line"></span>
+    </div>
+
+    <span>INFINITE POSSIBILITIES — 2026</span>
+
+  </div>
+
+</section>
+
+<!-- WAVES -->
+
+<div class="wave-divider">
+  <svg viewBox="0 0 1600 150" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="waveGradient">
+        <stop stop-color="#5B21B6" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#9BE3F6"/>
+        <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <path d="M0 80 Q200 0 400 80 T800 80 T1200 80 T1600 80"
+      fill="none" stroke="url(#waveGradient)" stroke-width="2"/>
+
+    <path d="M0 100 Q200 20 400 100 T800 100 T1200 100 T1600 100"
+      fill="none" stroke="url(#waveGradient)" stroke-width="1.5"/>
+
+    <path d="M0 120 Q200 40 400 120 T800 120 T1200 120 T1600 120"
+      fill="none" stroke="url(#waveGradient)" stroke-width="1"/>
+  </svg>
+</div>
+
+<!-- ABOUT -->
+
+<section class="about" id="about">
+
+  <div class="about-inner">
+
+    <div class="reveal">
+      <div class="section-label">01 / THE PHILOSOPHY</div>
+
+      <h2>
+        Nothing is
+        <span>impossible.</span>
+      </h2>
+    </div>
+
+    <div class="about-text reveal">
+
+      Reality is full of mathematical patterns,
+      invisible forces and extraordinary structures.
+
+      <br><br>
+
+      We experiment with <strong>generative systems,
+      computational geometry and creative technology</strong>
+      to turn abstract concepts into visual experiences.
+
+      <br><br>
+
+      The goal is not to imitate reality. It is to
+      explore what could exist beyond it.
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- STATS -->
+
+<section class="stats">
+  <div class="stats-inner">
+
+    <div class="stat reveal">
+      <div class="stat-number">∞</div>
+      <p>INFINITE POSSIBILITIES</p>
+    </div>
+
+    <div class="stat reveal">
+      <div class="stat-number">3D</div>
+      <p>SPATIAL EXPERIMENTATION</p>
+    </div>
+
+    <div class="stat reveal">
+      <div class="stat-number">01</div>
+      <p>UNLIMITED IMAGINATION</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+
+<section class="projects" id="projects">
+
+  <div class="projects-inner">
+
+    <div class="projects-header reveal">
+
+      <div>
+        <div class="section-label">02 / THE EXPERIMENTS</div>
+        <h2>Beyond the visible.</h2>
+      </div>
+
+      <p>Exploring the unknown ↗</p>
+
+    </div>
+
+    <div class="project-grid">
+
+      <article class="project-card reveal">
+
+        <div class="project-art one">
+
+          <svg viewBox="0 0 400 400" fill="none">
+            <defs>
+              <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#E6FAFF"/>
+                <stop offset=".5" stop-color="#8A9CF0"/>
+                <stop offset="1" stop-color="#5B21B6"/>
+              </linearGradient>
+            </defs>
+
+            <g transform="translate(200 200)" stroke="url(#p1)">
+              <ellipse rx="140" ry="50" stroke-width="3"/>
+              <ellipse rx="140" ry="50" transform="rotate(30)" stroke-width="3"/>
+              <ellipse rx="140" ry="50" transform="rotate(60)" stroke-width="3"/>
+              <ellipse rx="140" ry="50" transform="rotate(90)" stroke-width="3"/>
+              <ellipse rx="140" ry="50" transform="rotate(120)" stroke-width="3"/>
+              <circle r="80" stroke-width="3"/>
+              <circle r="15" fill="#E6FAFF" stroke="none"/>
+            </g>
+          </svg>
+
+        </div>
+
+        <div class="project-info">
+          <div>
+            <h3>Orbital Dimensions</h3>
+            <p>Generative geometry / Physics</p>
+          </div>
+          <span class="project-index">01 / 03 ↗</span>
+        </div>
+
+      </article>
+
+      <article class="project-card reveal">
+
+        <div class="project-art two">
+
+          <svg viewBox="0 0 400 400" fill="none">
+            <defs>
+              <linearGradient id="p2" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#E6FAFF"/>
+                <stop offset=".5" stop-color="#9BE3F6"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+
+            <g transform="translate(200 200)" stroke="url(#p2)">
+              <path d="M0 -155 L130 0 L0 155 L-130 0Z" stroke-width="3"/>
+              <path d="M0 -120 L100 0 L0 120 L-100 0Z" stroke-width="4"/>
+              <path d="M0 -85 L70 0 L0 85 L-70 0Z" stroke-width="5"/>
+              <path d="M-130 0H130 M0 -155V155" stroke-width="2"/>
+              <circle r="17" fill="#E6FAFF" stroke="none"/>
+            </g>
+          </svg>
+
+        </div>
+
+        <div class="project-info">
+          <div>
+            <h3>Spatial Infinity</h3>
+            <p>Computational art / Topology</p>
+          </div>
+          <span class="project-index">02 / 03 ↗</span>
+        </div>
+
+      </article>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- CONTACT -->
+
+<section class="contact" id="contact">
+
+  <div class="section-label reveal">03 / THE NEXT DIMENSION</div>
+
+  <h2 class="reveal">
+    Think beyond.
+    <span>Create infinity.</span>
+  </h2>
+
+  <p class="reveal">
+    Every extraordinary creation begins with an impossible idea.
+  </p>
+
+  <a href="mailto:hello@example.com" class="primary-btn reveal">
+    START A CONVERSATION
+    <span class="btn-icon">↗</span>
+  </a>
+
+</section>
+
+<footer>
+  <span class="footer-brand">AGATHO</span>
+  <span>© 2026 — ALL RIGHTS RESERVED</span>
+  <span>BUILT BEYOND LIMITS.</span>
+</footer>
+
+
+<!-- =========================================
+     THREE.JS + CUSTOM GLSL
+========================================= -->
+
+<script type="module">
+
+import * as THREE from 'three';
+
+/* -----------------------------------------
+   CONFIGURATION
+----------------------------------------- */
+
+const container = document.getElementById('universe');
+
+const reducedMotion = window.matchMedia(
+  '(prefers-reduced-motion: reduce)'
+).matches;
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  38,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  100
+);
+
+camera.position.set(0, 0, 7.8);
+
+const renderer = new THREE.WebGLRenderer({
+  alpha: true,
+  antialias: true,
+  powerPreference: 'high-performance'
+});
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 1.7)
+);
+
+renderer.setSize(
+  container.clientWidth,
+  container.clientHeight
+);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+container.appendChild(renderer.domElement);
+
+
+/* -----------------------------------------
+   SHADER MATERIAL
+----------------------------------------- */
+
+const uniforms = {
+  uTime: { value: 0 },
+  uMouse: { value: new THREE.Vector2(0, 0) },
+  uEnergy: { value: 1.0 }
+};
+
+const vertexShader = `
+
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uEnergy;
+
+varying vec3 vNormal;
+varying vec3 vPosition;
+varying vec3 vWorldPosition;
+varying float vWave;
+varying float vInteraction;
+
+float hash(vec3 p) {
+
+    p = fract(p * 0.3183099 + vec3(.1,.2,.3));
+    p *= 17.0;
+
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 p) {
+
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+
+    f = f * f * (3.0 - 2.0 * f);
+
+    return mix(
+      mix(
+        mix(hash(i), hash(i + vec3(1,0,0)), f.x),
+        mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x),
+        f.y
+      ),
+      mix(
+        mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),
+        mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x),
+        f.y
+      ),
+      f.z
+    );
+}
+
+float fbm(vec3 p) {
+
+    float value = 0.0;
+    float amplitude = .5;
+
+    for(int i = 0; i < 5; i++) {
+        value += noise(p) * amplitude;
+        p *= 2.02;
+        amplitude *= .5;
+    }
+
+    return value;
+}
+
+void main() {
+
+    vec3 pos = position;
+
+    float t = uTime * .35;
+
+    float wave1 = fbm(pos * 2.2 + vec3(t, -t*.7, t*.4));
+    float wave2 = fbm(pos * 3.5 - vec3(t*.5, t, -t*.3));
+
+    float wave = (wave1 - .5) * .55
+               + (wave2 - .5) * .22;
+
+    vec3 direction = normalize(pos);
+
+    float displacement = wave * uEnergy;
+
+    vec3 projected = normalize(pos);
+
+    float mouseDistance = distance(
+        projected.xy,
+        uMouse * .8
+    );
+
+    float interaction = exp(-mouseDistance * 5.0);
+
+    displacement += interaction * .17;
+
+    pos += direction * displacement;
+
+    vec4 worldPosition = modelMatrix * vec4(pos, 1.0);
+
+    vNormal = normalize(normalMatrix * normal);
+    vPosition = pos;
+    vWorldPosition = worldPosition.xyz;
+    vWave = wave;
+    vInteraction = interaction;
+
+    gl_Position = projectionMatrix
+                * modelViewMatrix
+                * vec4(pos, 1.0);
+}
+`;
+
+const fragmentShader = `
+
+uniform float uTime;
+uniform vec2 uMouse;
+
+varying vec3 vNormal;
+varying vec3 vPosition;
+varying vec3 vWorldPosition;
+varying float vWave;
+varying float vInteraction;
+
+void main() {
+
+    vec3 normal = normalize(vNormal);
+
+    vec3 viewDirection = normalize(
+        cameraPosition - vWorldPosition
+    );
+
+    float fresnel = pow(
+        1.0 - max(dot(normal, viewDirection), 0.0),
+        2.5
+    );
+
+    float phase = sin(
+        vPosition.x * 3.0 +
+        vPosition.y * 2.0 +
+        vPosition.z * 3.0 +
+        uTime * .4
+    );
+
+    float blend = smoothstep(
+        -.8,
+        .8,
+        phase + vWave
+    );
+
+    vec3 cyan = vec3(
+        .61, .89, .96
+    );
+
+    vec3 purple = vec3(
+        .48, .20, .78
+    );
+
+    vec3 ice = vec3(
+        .90, .98, 1.0
+    );
+
+    vec3 color = mix(
+        purple,
+        cyan,
+        blend
+    );
+
+    color = mix(
+        color,
+        ice,
+        fresnel * .65
+    );
+
+    color += cyan * vInteraction * .35;
+
+    float lighting = .55
+                   + .45 * max(dot(normal, normalize(vec3(.5,.8,1.0))), 0.0);
+
+    color *= lighting;
+
+    float edge = smoothstep(
+        -.2,
+        .8,
+        fresnel
+    );
+
+    color += vec3(.35,.2,.8) * edge * .28;
+
+    gl_FragColor = vec4(color, 1.0);
+
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+}
+`;
+
+const geometry = new THREE.IcosahedronGeometry(1.65, 96);
+
+const material = new THREE.ShaderMaterial({
+  uniforms,
+  vertexShader,
+  fragmentShader,
+  transparent: false
+});
+
+const sculpture = new THREE.Mesh(
+  geometry,
+  material
+);
+
+scene.add(sculpture);
+
+
+/* -----------------------------------------
+   SECONDARY GLASS ORB
+----------------------------------------- */
+
+const orbGeometry = new THREE.SphereGeometry(
+  .42,
+  48,
+  48
+);
+
+const orbMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x9BE3F6,
+  metalness: .2,
+  roughness: .12,
+  transmission: .5,
+  thickness: 1.5,
+  transparent: true,
+  opacity: .75,
+  ior: 1.45,
+  clearcoat: 1,
+  clearcoatRoughness: .05
+});
+
+const orb = new THREE.Mesh(
+  orbGeometry,
+  orbMaterial
+);
+
+orb.position.set(2.15, 1.25, -.4);
+scene.add(orb);
+
+
+/* -----------------------------------------
+   PARTICLE UNIVERSE
+----------------------------------------- */
+
+const particleCount = 2200;
+
+const particleGeometry = new THREE.BufferGeometry();
+
+const particlePositions = new Float32Array(
+  particleCount * 3
+);
+
+const particleColors = new Float32Array(
+  particleCount * 3
+);
+
+const cyanColor = new THREE.Color('#9BE3F6');
+const purpleColor = new THREE.Color('#8B5CF6');
+
+for(let i = 0; i < particleCount; i++) {
+
+  const i3 = i * 3;
+
+  const radius = 2.2 + Math.random() * 2.2;
+
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+
+  particlePositions[i3] =
+    radius * Math.sin(phi) * Math.cos(theta);
+
+  particlePositions[i3 + 1] =
+    radius * Math.sin(phi) * Math.sin(theta);
+
+  particlePositions[i3 + 2] =
+    radius * Math.cos(phi);
+
+  const mix = Math.random();
+
+  const color = cyanColor.clone().lerp(
+    purpleColor,
+    mix
+  );
+
+  particleColors[i3] = color.r;
+  particleColors[i3 + 1] = color.g;
+  particleColors[i3 + 2] = color.b;
+}
+
+particleGeometry.setAttribute(
+  'position',
+  new THREE.BufferAttribute(particlePositions, 3)
+);
+
+particleGeometry.setAttribute(
+  'color',
+  new THREE.BufferAttribute(particleColors, 3)
+);
+
+const particleMaterial = new THREE.PointsMaterial({
+  size: .018,
+  vertexColors: true,
+  transparent: true,
+  opacity: .8,
+  sizeAttenuation: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+const particleSystem = new THREE.Points(
+  particleGeometry,
+  particleMaterial
+);
+
+scene.add(particleSystem);
+
+
+/* -----------------------------------------
+   ORBITAL RINGS
+----------------------------------------- */
+
+const orbitGroup = new THREE.Group();
+
+const ringConfigs = [
+  {
+    radius: 2.3,
+    color: 0x9BE3F6,
+    rotation: [1.1, .4, .3]
+  },
+  {
+    radius: 2.6,
+    color: 0x8B5CF6,
+    rotation: [.5, 1.1, -.5]
+  },
+  {
+    radius: 2.9,
+    color: 0x8A9CF0,
+    rotation: [.2, -.7, 1.0]
+  }
+];
+
+ringConfigs.forEach(config => {
+
+  const ringGeometry = new THREE.TorusGeometry(
+    config.radius,
+    .003,
+    8,
+    240
+  );
+
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: config.color,
+    transparent: true,
+    opacity: .38,
+    blending: THREE.AdditiveBlending
+  });
+
+  const ring = new THREE.Mesh(
+    ringGeometry,
+    ringMaterial
+  );
+
+  ring.rotation.set(...config.rotation);
+
+  orbitGroup.add(ring);
+});
+
+scene.add(orbitGroup);
+
+
+/* -----------------------------------------
+   LIGHTING
+----------------------------------------- */
+
+const ambientLight = new THREE.AmbientLight(
+  0x9BE3F6,
+  1.5
+);
+
+scene.add(ambientLight);
+
+const purpleLight = new THREE.PointLight(
+  0x8B5CF6,
+  45,
+  12
+);
+
+purpleLight.position.set(-3, 2, 3);
+scene.add(purpleLight);
+
+const cyanLight = new THREE.PointLight(
+  0x9BE3F6,
+  40,
+  12
+);
+
+cyanLight.position.set(3, -2, 2);
+scene.add(cyanLight);
+
+
+/* -----------------------------------------
+   MOUSE INTERACTION
+----------------------------------------- */
+
+const pointer = new THREE.Vector2(0, 0);
+const targetPointer = new THREE.Vector2(0, 0);
+
+container.addEventListener('pointermove', event => {
+
+  const rect = container.getBoundingClientRect();
+
+  targetPointer.x =
+    ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+  targetPointer.y =
+    -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+});
+
+container.addEventListener('pointerleave', () => {
+  targetPointer.set(0, 0);
+});
+
+
+/* -----------------------------------------
+   ANIMATION LOOP
+----------------------------------------- */
+
+const clock = new THREE.Clock();
+
+let animationFrame;
+
+function animate() {
+
+  animationFrame = requestAnimationFrame(animate);
+
+  const time = clock.getElapsedTime();
+
+  pointer.lerp(targetPointer, .045);
+
+  uniforms.uTime.value = time;
+  uniforms.uMouse.value.copy(pointer);
+
+  const motion = reducedMotion ? 0 : 1;
+
+  sculpture.rotation.y =
+    time * .12 * motion + pointer.x * .18;
+
+  sculpture.rotation.x =
+    Math.sin(time * .2) * .12 * motion
+    + pointer.y * .12;
+
+  orb.position.y =
+    1.25 + Math.sin(time * .7) * .12 * motion;
+
+  orb.position.x =
+    2.15 + Math.cos(time * .5) * .1 * motion;
+
+  orb.rotation.y = time * .3 * motion;
+
+  particleSystem.rotation.y =
+    time * .025 * motion + pointer.x * .05;
+
+  particleSystem.rotation.x =
+    time * .018 * motion + pointer.y * .05;
+
+  orbitGroup.rotation.y =
+    time * .07 * motion;
+
+  orbitGroup.rotation.x =
+    Math.sin(time * .18) * .1 * motion;
+
+  sculpture.rotation.z +=
+    pointer.x * .0004;
+
+  camera.position.x +=
+    (pointer.x * .22 - camera.position.x) * .025;
+
+  camera.position.y +=
+    (pointer.y * .16 - camera.position.y) * .025;
+
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+
+
+/* =========================================
+   PROCEDURAL FLUID FIELD
+========================================= */
+
+const fluidGeometry = new THREE.PlaneGeometry(18, 12);
+
+const fluidUniforms = {
+  uTime: { value: 0 },
+  uResolution: {
+    value: new THREE.Vector2(
+      container.clientWidth,
+      container.clientHeight
+    )
+  },
+  uMouse: { value: new THREE.Vector2() }
+};
+
+const fluidMaterial = new THREE.ShaderMaterial({
+  uniforms: fluidUniforms,
+
+  vertexShader: `
+    varying vec2 vUv;
+
+    void main() {
+      vUv = uv;
+
+      gl_Position =
+        projectionMatrix *
+        modelViewMatrix *
+        vec4(position, 1.0);
+    }
+  `,
+
+  fragmentShader: `
+    uniform float uTime;
+    uniform vec2 uResolution;
+    uniform vec2 uMouse;
+
+    varying vec2 vUv;
+
+    float hash(vec2 p) {
+      return fract(
+        sin(dot(p, vec2(127.1, 311.7))) *
+        43758.5453
+      );
+    }
+
+    float noise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+
+      f = f * f * (3.0 - 2.0 * f);
+
+      return mix(
+        mix(
+          hash(i),
+          hash(i + vec2(1.,0.)),
+          f.x
+        ),
+        mix(
+          hash(i + vec2(0.,1.)),
+          hash(i + vec2(1.,1.)),
+          f.x
+        ),
+        f.y
+      );
+    }
+
+    float fbm(vec2 p) {
+      float value = 0.;
+      float amplitude = .5;
+
+      for(int i = 0; i < 5; i++) {
+        value += noise(p) * amplitude;
+        p *= 2.0;
+        amplitude *= .5;
+      }
+
+      return value;
+    }
+
+    void main() {
+
+      vec2 uv = vUv;
+
+      float time = uTime * .12;
+
+      vec2 p = (uv - .5) * 3.0;
+
+      vec2 distortion;
+
+      distortion.x = fbm(
+        p + vec2(time, 0.)
+      );
+
+      distortion.y = fbm(
+        p + vec2(0., -time)
+      );
+
+      vec2 flow = p +
+        (distortion - .5) * 2.5;
+
+      float field = fbm(
+        flow * 2.0 + time
+      );
+
+      float current = sin(
+        flow.x * 3.0 +
+        flow.y * 2.0 +
+        time * 4.0
+      );
+
+      vec3 cyan = vec3(
+        .61, .89, .96
+      );
+
+      vec3 purple = vec3(
+        .48, .20, .78
+      );
+
+      vec3 base = vec3(
+        .031, .024, .067
+      );
+
+      float blend = smoothstep(
+        .15, .85,
+        field + current * .15
+      );
+
+      vec3 color = mix(
+        purple,
+        cyan,
+        blend
+      );
+
+      float glow = smoothstep(
+        .7, 1.0,
+        field
+      );
+
+      color = mix(
+        base,
+        color,
+        glow * .3
+      );
+
+      float edge = length(uv - .5);
+
+      float vignette = smoothstep(
+        .85, .2, edge
+      );
+
+      color *= vignette;
+
+      gl_FragColor = vec4(color, 1.0);
+
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }
+  `,
+
+  depthWrite: false,
+  depthTest: false
+});
+
+const fluidPlane = new THREE.Mesh(
+  fluidGeometry,
+  fluidMaterial
+);
+
+fluidPlane.position.z = -5;
+fluidPlane.renderOrder = -10;
+
+scene.add(fluidPlane);
+
+
+
+/* -----------------------------------------
+   RESPONSIVE RENDERER
+----------------------------------------- */
+
+const resizeObserver = new ResizeObserver(() => {
+
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+
+  if (!width || !height) return;
+
+  camera.aspect = width / height;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(width, height);
+
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 1.7)
+  );
+
+});
+
+resizeObserver.observe(container);
+
+
+/* -----------------------------------------
+   CLEANUP
+----------------------------------------- */
+
+window.addEventListener('pagehide', () => {
+
+  cancelAnimationFrame(animationFrame);
+
+  resizeObserver.disconnect();
+
+  geometry.dispose();
+  material.dispose();
+
+  orbGeometry.dispose();
+  orbMaterial.dispose();
+
+  particleGeometry.dispose();
+  particleMaterial.dispose();
+
+  renderer.dispose();
+
+});
+
+</script>
+
+
+<!-- =========================================
+     GSAP + INTERFACE INTERACTIONS
+========================================= -->
+
+<script>
+
+/* -----------------------------------------
+   CURSOR
+----------------------------------------- */
+
+const cursor = document.querySelector('.cursor');
+const cursorRing = document.querySelector('.cursor-ring');
+
+const isFinePointer = window.matchMedia(
+  '(hover: hover) and (pointer: fine)'
+).matches;
+
+if (isFinePointer) {
+
+  let mouseX = 0;
+  let mouseY = 0;
+
+  let ringX = 0;
+  let ringY = 0;
+
+  window.addEventListener('pointermove', event => {
+
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+
+    cursor.style.left = mouseX + 'px';
+    cursor.style.top = mouseY + 'px';
+
+  });
+
+  function moveRing() {
+
+    ringX += (mouseX - ringX) * .12;
+    ringY += (mouseY - ringY) * .12;
+
+    cursorRing.style.left = ringX + 'px';
+    cursorRing.style.top = ringY + 'px';
+
+    requestAnimationFrame(moveRing);
+  }
+
+  moveRing();
+
+  document.querySelectorAll('a, button').forEach(element => {
+
+    element.addEventListener('mouseenter', () => {
+      cursorRing.classList.add('active');
+    });
+
+    element.addEventListener('mouseleave', () => {
+      cursorRing.classList.remove('active');
+    });
+
+  });
+
+}
+
+
+/* -----------------------------------------
+   NAVIGATION
+----------------------------------------- */
+
+const nav = document.querySelector('.nav-wrap');
+
+window.addEventListener('scroll', () => {
+
+  nav.classList.toggle(
+    'scrolled',
+    window.scrollY > 50
+  );
+
+}, { passive: true });
+
+
+/* -----------------------------------------
+   GSAP ANIMATIONS
+----------------------------------------- */
+
+if (window.gsap && window.ScrollTrigger) {
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduced = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  if (!reduced) {
+
+    gsap.from('.hero-copy > *', {
+      y: 35,
+      opacity: 0,
+      duration: 1,
+      stagger: .15,
+      ease: 'power3.out',
+      delay: .2
+    });
+
+    gsap.from('#universe', {
+      opacity: 0,
+      scale: .85,
+      duration: 1.6,
+      ease: 'power3.out',
+      delay: .25
+    });
+
+    gsap.to('.ambient.one', {
+      x: 130,
+      y: 90,
+      scale: 1.3,
+      duration: 15,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+    gsap.to('.ambient.two', {
+      x: -100,
+      y: 100,
+      scale: 1.2,
+      duration: 18,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+    gsap.utils.toArray('.reveal').forEach(element => {
+
+      gsap.fromTo(element, {
+        y: 45,
+        opacity: 0
+      }, {
+        y: 0,
+        opacity: 1,
+        duration: 1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: element,
+          start: 'top 88%',
+          once: true
+        }
+      });
+
+    });
+
+    gsap.to('.scroll-line', {
+      width: 90,
+      duration: 1.5,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+  } else {
+
+    document.querySelectorAll('.reveal').forEach(element => {
+      element.classList.add('visible');
+    });
+
+  }
+
+} else {
+
+  document.querySelectorAll('.reveal').forEach(element => {
+    element.classList.add('visible');
+  });
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curved 3D Stack - Pure CSS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050508;
+            color: #ffffff;
+            font-family: system-ui, -apple-system, sans-serif;
+            padding-bottom: 30vh;
+        }
+
+        /* 1. PERSPECTIVE CONTAINER (3D Stage) */
+        .card-stack {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            perspective: 1000px; /* Strong 3D perspective angle */
+        }
+
+        /* 2. STICKY CURVED CARDS */
+        .card {
+            position: sticky;
+            top: 12vh;
+            height: 70vh;
+            border-radius: 28px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            
+            /* Visual Styling & Deep Shadows */
+            box-shadow: -10px 20px 50px rgba(0, 0, 0, 0.7),
+                        0 0 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            
+            /* Curved Transform Origin & Transitions */
+            transform-origin: center bottom;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+            margin-bottom: 8vh;
+        }
+
+        /* Typography Inside Cards */
+        .card-number {
+            font-size: 1.1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .card h2 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            max-width: 420px;
+            line-height: 1.6;
+            opacity: 0.85;
+        }
+
+        /* 3. CURVED ANGLE VARIATIONS FOR ALL 6 CARDS */
+        /* Compound rotations (X, Y, Z) create the curved arc/tunnel trajectory */
+
+        .card:nth-child(1) {
+            background: linear-gradient(135deg, #de0ea7, #67054d);
+            z-index: 1;
+            transform: rotateX(-8deg) rotateY(6deg) rotateZ(-2deg);
+        }
+
+        .card:nth-child(2) {
+            background: linear-gradient(135deg, #3138bb, #14175c);
+            z-index: 2;
+            transform: rotateX(-6deg) rotateY(-8deg) rotateZ(3deg);
+        }
+
+        .card:nth-child(3) {
+            background: linear-gradient(135deg, #fc000d, #700006);
+            z-index: 3;
+            transform: rotateX(-10deg) rotateY(10deg) rotateZ(-4deg);
+        }
+
+        .card:nth-child(4) {
+            background: linear-gradient(135deg, #e1590f, #662502);
+            z-index: 4;
+            transform: rotateX(-5deg) rotateY(-6deg) rotateZ(2deg);
+        }
+
+        .card:nth-child(5) {
+            background: linear-gradient(135deg, #00b09b, #1b5327);
+            z-index: 5;
+            transform: rotateX(-9deg) rotateY(8deg) rotateZ(-3deg);
+        }
+
+        .card:nth-child(6) {
+            background: linear-gradient(135deg, #8e2de2, #4a00e0);
+            z-index: 6;
+            transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); /* Straightens on top */
+        }
+
+        /* Smooth interactive hover effect */
+        .card:hover {
+            transform: rotateX(0deg) rotateY(0deg) scale(1.02) translateY(-10px);
+        }
+    </style>
+</head>
+<body>
+
+    <main class="card-stack">
+        
+        <article class="card">
+            <span class="card-number">01 / CURVE</span>
+            <h2>Curved Axis 01</h2>
+            <p>Compound 3D rotation pitches the card along a curved trajectory.</p>
+        </article>
+
+        <article class="card">
+            <span class="card-number">02 / ARC</span>
+            <h2>Curved Axis 02</h2>
+            <p>Rotates inversely along the Y and Z axes to build a dynamic arc.</p>
+        </article>
+
+        <article class="card">
+            <span class="card-number">03 / TUNNEL</span>
+            <h2>Curved Axis 03</h2>
+            <p>Combines pitch and yaw for deep spherical perspective.</p>
+        </article>
+
+        <article class="card">
+            <span class="card-number">04 / DEPTH</span>
+            <h2>Curved Axis 04</h2>
+            <p>Sticky scrolling locks each card while maintaining 3D rotations.</p>
+        </article>
+
+        <article class="card">
+            <span class="card-number">05 / PERSPECTIVE</span>
+            <h2>Curved Axis 05</h2>
+            <p>Zero JavaScript overhead running purely on GPU acceleration.</p>
+        </article>
+
+        <article class="card">
+            <span class="card-number">06 / FOCUS</span>
+            <h2>Final Alignment</h2>
+            <p>The top card lands flat to complete the curved deck stack.</p>
+        </article>
+
+    </main>
+
+</body>
+</html>

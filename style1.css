@@ -1,0 +1,140 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+
+}
+
+html, body{
+    width: 100%;
+    height: 100%;
+}
+:root {
+    /* Main Background & Text */
+    --background: #F8F8F8;    /* Very light gray/white for the page */
+    --text-main: #333333;      /* Dark gray for primary text */
+    --text-muted: #888888;     /* Lighter gray for subtext */
+
+    /* Accent Colors from the Artwork */
+    --primary: #E94D35;        /* Vibrant orange/red used in accents */
+    --accent-yellow: #FFB800;  /* Bright yellow from the right-side blocks */
+    --accent-blue: #A2D2FF;    /* Pastel blue background used in image sections */
+    --accent-green: #B8E0D2;   /* Soft mint green */
+    
+    /* UI Elements */
+    --white: #FFFFFF;
+    --black: #000000;
+}
+    
+
+#main{
+    display: flex;
+    width: 100%;
+    height: 100%;
+    background-color: red;
+}
+#left{
+    width: 40%;
+    height: 100%;
+    background-color: var(--background);
+    position:relative;
+}
+#right{
+    width: 60%;
+    height: 100%;
+    background-color: white;
+}
+
+#rtop{
+    display: flex;
+    width: 100%;
+    height: 50%;
+    background-color: blue;
+
+}
+#rbotm{
+    width: 100%;
+    height: 50%;
+    background-image: url(https://images.pexels.com/photos/29390707/pexels-photo-29390707.jpeg);
+    background-position: center;
+    background-size: cover;
+}
+#rleft{
+    width: 55%;
+    height: 100%;
+    background-image: url(https://images.pexels.com/photos/28544353/pexels-photo-28544353.png);
+    background-size: cover;
+    background-position: center;
+    
+}
+#rright{
+width: 45%;
+height: 100%;
+background-image: url(https://images.pexels.com/photos/34165099/pexels-photo-34165099.png);
+background-size: cover;
+background-position: center;
+}
+#lanv
+{
+    width: 100%;
+    padding:20px 30px;
+    display: flex;
+    justify-content: space-between;
+}
+#lanr{
+    display: flex;
+    align-items: center;
+}
+#lanvr a{
+    margin-right: 20px ;
+    text-decoration: none;
+    color: black;
+    font-size: 20px;
+}
+#lanvr a:first-child{
+    border-bottom:  2px solid black;
+    padding-bottom: 5px;
+
+}
+#left #textcenter{
+    position : absolute ;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50% ,-50%);
+
+}
+#left #textcenter h1{
+    font-size: 90px;
+    font-weight: 900;
+
+}
+#left #textcenter strong{
+    color: red;
+}
+#left #textcenter p{
+    opacity: .6;
+    font-size: 12px;
+    line-height: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+#textcenter a{
+text-decoration: none;
+ color: var(--black);
+ border-bottom:  1px solid var(--black);
+ padding-bottom: 5px;
+}
+
+@media(max-width:500px){
+    #main{
+        flex-direction: column;
+    }
+    #main #left{
+        width: 100%;
+    }
+    #main #right{
+        width: 100%;
+    }
+
+}

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COLOR REVELAER</title>
+    <style>
+
+  @font-face{
+    font-family: 'vintage';
+    src:url(/assets/fonts/AlexBrush-Regular.ttf)
+  }    
+  
+  @font-face{
+    font-family: 'font2';
+    src:url(/assets/fonts/font2.ttf)
+  }      
+    
+    
+    *{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+html, body{
+    height: 100%;
+    width: 100%;
+}
+body{
+}
+:root{
+--bg1: #607456; 
+--text:#EEE0CC;
+ --bg3:#BA6A4C;
+ --bg4:#7B2525;
+ --bg5:#330501;
+
+ /*food vintage color*/
+
+ --text-high:#0A2947;
+ --hero-bg:#778873;
+ --inner-hero:#A1BC98;
+ --text2:#4E220F;
+}
+
+.preloader{
+   position: fixed;
+    top: 0;       /* Add this */
+    left: 0;      /* Add this */
+    height: 100svh;
+    width: 100%;
+    z-index: 999;
+   
+    
+}
+.preloader-bg,
+.preloader-revealer{
+    position: absolute;
+    width: 100%;
+    height: 100svh;
+    transform-origin: center;
+}
+.preloader-bg{
+    background-color: var(--bg5);
+    
+}
+
+.preloader-revealer{
+    clip-path: circle(0% at 50% 50%);
+    will-change: clip-path;
+}
+
+.preloader-revealer-1{
+    background-color:var(--bg1);
+    
+}
+
+
+.preloader-revealer-2{
+    background-color:var(--bg3) ;
+}
+
+.preloader-revealer-3{
+  background-color:var(--bg4) ;
+}
+
+.preloader-revealer-4{
+  background-color:var(--bg5) ;
+}
+
+.items{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+}
+
+.item{
+     position: absolute;
+     top: 50%;
+     left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    aspect-ratio: 1/1;
+  
+    will-change: transform;
+}
+
+
+.preloader-logo{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+}
+a{
+    text-decoration: none;
+    color: var(--text);
+}
+
+nav{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 1;
+    
+}
+
+.nav-logo img {
+    width: 6vw;
+    transform-origin: top left;
+
+}
+
+.nav-items{
+  display: flex;
+  gap: 2rem;
+}
+.hero{
+    width: 100%;
+    height: 100svh;
+    background-color:var(--hero-bg) ;
+    overflow: hidden;
+    position: relative;
+}
+
+.hero-banner{
+    position: absolute;
+    top: 30%;
+    width: 500px;
+    font-size: 5.5vw;
+    font-family:vintage ;
+    color: floralwhite;
+    padding:  20px ;
+
+}
+.circle{
+    width: 500px;
+    height: 500px;
+    background-color: var(--text2);
+    position: absolute;
+    bottom: -25%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+}
+.coffee{
+    rotate: 15deg;
+    position: absolute;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.hero-left{
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2em;
+    width: 400px;
+    text-transform: uppercase;
+  font-family: font2;
+  color: var(--text);
+}
+.hero-left span{
+    color: var(--text-high);
+}
+
+.logo{
+    font-size: 2rem;
+    color: seashell;
+   font-family: font2;
+   width: 20px;
+}
+
+
+</style>
+</head>
+<body>
+
+    <div class="preloader">
+        <div class="preloader-bg"></div>
+        <div class="preloader-revealer preloader-revealer-1"></div>
+        <div class="preloader-revealer preloader-revealer-2"></div>
+        <div class="preloader-revealer preloader-revealer-3"></div>
+        <div class="preloader-revealer preloader-revealer-4"></div>
+
+        
+<div class="items">
+    <div class="item item-1"><img width="250px" src="/assets/item1.png" alt=""></div>
+    <div class="item item-2"><img width="250px" src="/assets/item2.png" alt=""></div>
+    <div class="item item-3"><img width="250px" src="/assets/item3.png" alt=""></div>
+    <div class="item item-4"><img width="150px" src="/assets/item4.png" alt=""></div>
+</div>
+
+<div class="preloader-logo"><i src="/assets/logo.png" alt=""></div>
+
+</div>
+
+
+
+<!--nav bar-->
+<nav>
+    <div class="nav-logo">
+        <img  src="/assets/logo.png" alt=""> </div>
+
+           <div class="logo"><h1>FLAVOR FAMILY</h1></div>
+        <div class="nav-items">
+            <a href="#">MENU</a>
+            <a href="#">LOCATION</a>
+            <a href="#">OUR STORY</a>
+            <a href="#">RESERVE</a>
+            <a href="#">FAQ</a>
+            <a href="#">ORDER</a>
+        </div>
+   
+</nav>
+
+
+    <section class="hero">
+        <div class="hero-banner">"We don’t just serve plates. We serve core memories."</div>
+    
+       <div class="circle">
+        <img src="/assets/coffee.png" class="coffee" alt="">
+       </div>
+
+       <div class="hero-left"><h1>welcome to our <span> flavor family</span> </h1></div>
+    
+    </section>
+
+
+    
+</body>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
+
+<!-- SplitText Plugin -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/SplitText.min.js"></script>
+
+
+<script>
+gsap.registerPlugin(SplitText);
+
+
+
+ const tl = gsap.timeline();
+
+tl.to(".preloader-revealer-1", {
+    clipPath: "circle(120% at 20% 20%)",
+    duration: 1.4,
+    ease: "expo.inOut"
+})
+
+.to(".preloader-revealer-2", {
+    clipPath: "circle(140% at 80% 25%)",
+    duration: 1.4,
+    ease: "expo.inOut"
+}, "-=1.1")
+
+.to(".preloader-revealer-3", {
+    clipPath: "circle(160% at 30% 80%)",
+    duration: 1.4,
+    ease: "expo.inOut"
+}, "-=1.1")
+
+.to(".preloader-revealer-4", {
+    clipPath: "circle(190% at 70% 70%)",
+    duration: 1.4,
+    ease: "expo.inOut"
+}, "-=1.1")
+
+tl.to(".preloader-logo",{scale:1,duration:1,ease: "elastic.out(1,0.1)",opacity:1})
+
+// Items will now scatter beautifully whether on a small iPhone or a large 4K monitor
+tl.to(".item-1", { x: "-25vw", y: "20vh", opacity: 1, ease: "elastic.out(1,0.1)", duration: 1.5, scale: 1 })
+  .to(".item-2", { x: "20vw",  y: "10vh", opacity: 1, ease: "elastic.out(1,0.2)", duration: 2,   scale: 1 }, "-=1.2") // added overlaps so they feel organic
+  .to(".item-3", { x: "-20vw", y: "-15vh", opacity: 1, ease: "elastic.out(1,0.25)", duration: 1.5, scale: 1 }, "-=1.4")
+  .to(".item-4", { x: "25vw",  y: "-20vh", opacity: 1, ease: "elastic.out(1,0.3)", duration: 1.5, scale: 1 }, "-=1.4")
+
+.to([".item-1", ".item-2", ".item-3", ".item-4"], {
+    opacity: 0,
+    scale: 0.5,
+    duration: 0.8,
+    ease: "power2.in",
+    stagger: 0.1 // Staggers the exit slightly so they don't vanish all at once
+  }, "+=2")
+      
+
+
+.to(".preloader", {
+    opacity: 0,
+    duration: 0.5
+})
+
+
+  tl.set(".preloader, .preloader-revealer, .items", { display: "none" });
+
+  
+
+</script>
+</html>

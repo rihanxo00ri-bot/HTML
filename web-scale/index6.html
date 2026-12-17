@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP Split-Screen & Split-Text Infinite Slider</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           Reset & Core Layout
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #070707;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #ffffff;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Generic Column Setup for both Images & Text Masks */
+        .col {
+            position: relative;
+            width: 50vw;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* =========================================
+           1. IMAGE SLIDES
+           ========================================= */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .bg-img {
+            position: absolute;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Align background image seam down the center line */
+        .col.left .bg-img { left: 0; }
+        .col.right .bg-img { left: -50vw; }
+
+        /* Darkening overlays for high contrast */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        .col.left .overlay { background: linear-gradient(to right, rgba(0,0,0,0.2), rgba(0,0,0,0.85)); }
+        .col.right .overlay { background: linear-gradient(to left, rgba(0,0,0,0.2), rgba(0,0,0,0.85)); }
+
+        /* =========================================
+           2. SPLIT-TEXT OVERLAY LAYER
+           ========================================= */
+        .text-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            z-index: 10;
+            pointer-events: none; /* Let scroll events pass through */
+        }
+
+        .text-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            will-change: transform;
+        }
+
+        /* Full 100vw container offset to center text seamless across the split */
+        .text-box {
+            position: absolute;
+            top: 50%;
+            width: 100vw;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Align text seam down the center line */
+        .col.left .text-box { left: 0; }
+        .col.right .text-box { left: -50vw; }
+
+        /* Typography Styling */
+        .tagline {
+            font-size: 0.85rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: #a0a0a0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: clamp(3.5rem, 9vw, 9.5rem);
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            text-shadow: 0px 10px 30px rgba(0, 0, 0, 0.7);
+            white-space: nowrap;
+        }
+
+        /* Synchronized Button Hover Styling */
+        .btn {
+            pointer-events: auto;
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: rgba(0, 0, 0, 0.2);
+            color: #ffffff;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Triggered via JS hover class sync on both halves */
+        .btn.is-hovered {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slider-wrapper">
+        <!-- ================= LEFT COLUMN ================= -->
+        <div class="col left">
+            <!-- Background Images -->
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+        </div>
+
+        <!-- ================= RIGHT COLUMN ================= -->
+        <div class="col right">
+            <!-- Background Images -->
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+        </div>
+
+        <!-- ================= SPLIT TEXT LAYER ================= -->
+        <div class="text-layer">
+            <!-- Left Half Text Mask -->
+            <div class="col left">
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Modernist</div>
+                        <div class="title">Studioform</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Brutalism</div>
+                        <div class="title">Aerolith</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Minimalist</div>
+                        <div class="title">Lumina</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Futurism</div>
+                        <div class="title">Neospace</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Half Text Mask -->
+            <div class="col right">
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Modernist</div>
+                        <div class="title">Studioform</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Brutalism</div>
+                        <div class="title">Aerolith</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Minimalist</div>
+                        <div class="title">Lumina</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+                <div class="text-slide">
+                    <div class="text-box">
+                        <div class="tagline">Futurism</div>
+                        <div class="title">Neospace</div>
+                        <div><a class="btn">View Full Project</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official GSAP CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // DOM Elements
+        const leftImgSlides = document.querySelectorAll('.slider-wrapper > .col.left .slide');
+        const rightImgSlides = document.querySelectorAll('.slider-wrapper > .col.right .slide');
+        const leftTextSlides = document.querySelectorAll('.text-layer .col.left .text-slide');
+        const rightTextSlides = document.querySelectorAll('.text-layer .col.right .text-slide');
+        
+        const totalSlides = leftImgSlides.length;
+        let currentIndex = 0;
+        let isAnimating = false;
+
+        // Initialize positions & Synchronize button hovers
+        function initSlider() {
+            // Hide all slides offscreen
+            gsap.set([leftImgSlides, leftTextSlides], { yPercent: 100 });
+            gsap.set([rightImgSlides, rightTextSlides], { yPercent: -100 });
+
+            // Bring active slide (Index 0) into center view
+            gsap.set([leftImgSlides[0], leftTextSlides[0]], { yPercent: 0 });
+            gsap.set([rightImgSlides[0], rightTextSlides[0]], { yPercent: 0 });
+
+            // Setup Synchronized Button Hover Listener
+            setupButtonHoverSync();
+        }
+
+        // Connect hover events across left and right button pairs
+        function setupButtonHoverSync() {
+            const leftBtns = document.querySelectorAll('.text-layer .col.left .btn');
+            const rightBtns = document.querySelectorAll('.text-layer .col.right .btn');
+
+            leftBtns.forEach((leftBtn, index) => {
+                const rightBtn = rightBtns[index];
+                if (!rightBtn) return;
+
+                const addHover = () => {
+                    leftBtn.classList.add('is-hovered');
+                    rightBtn.classList.add('is-hovered');
+                };
+
+                const removeHover = () => {
+                    leftBtn.classList.remove('is-hovered');
+                    rightBtn.classList.remove('is-hovered');
+                };
+
+                leftBtn.addEventListener('mouseenter', addHover);
+                leftBtn.addEventListener('mouseleave', removeHover);
+                rightBtn.addEventListener('mouseenter', addHover);
+                rightBtn.addEventListener('mouseleave', removeHover);
+            });
+        }
+
+        // Transition Logic
+        function gotoSlide(direction) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // Infinite loop wrapping calculation
+            let nextIndex = gsap.utils.wrap(0, totalSlides, currentIndex + direction);
+
+            const tl = gsap.timeline({
+                defaults: { duration: 1.4, ease: "expo.inOut" },
+                onComplete: () => {
+                    currentIndex = nextIndex;
+                    isAnimating = false;
+                }
+            });
+
+            if (direction === 1) { 
+                // ================= SCROLLING DOWN =================
+                // Left Image & Left Text move UP (-100%)
+                tl.to([leftImgSlides[currentIndex], leftTextSlides[currentIndex]], { yPercent: -100 }, 0)
+                  .fromTo([leftImgSlides[nextIndex], leftTextSlides[nextIndex]], { yPercent: 100 }, { yPercent: 0 }, 0);
+                
+                // Right Image & Right Text move DOWN (100%)
+                tl.to([rightImgSlides[currentIndex], rightTextSlides[currentIndex]], { yPercent: 100 }, 0)
+                  .fromTo([rightImgSlides[nextIndex], rightTextSlides[nextIndex]], { yPercent: -100 }, { yPercent: 0 }, 0);
+
+            } else { 
+                // ================= SCROLLING UP =================
+                // Left Image & Left Text move DOWN (100%)
+                tl.to([leftImgSlides[currentIndex], leftTextSlides[currentIndex]], { yPercent: 100 }, 0)
+                  .fromTo([leftImgSlides[nextIndex], leftTextSlides[nextIndex]], { yPercent: -100 }, { yPercent: 0 }, 0);
+                
+                // Right Image & Right Text move UP (-100%)
+                tl.to([rightImgSlides[currentIndex], rightTextSlides[currentIndex]], { yPercent: -100 }, 0)
+                  .fromTo([rightImgSlides[nextIndex], rightTextSlides[nextIndex]], { yPercent: 100 }, { yPercent: 0 }, 0);
+            }
+        }
+
+        // Observer Interaction for Wheel & Touch Gestures
+        ScrollTrigger.observe({
+            target: window,
+            type: "wheel,touch,pointer",
+            wheelSpeed: -1,
+            tolerance: 15,
+            preventDefault: true,
+            onUp: () => gotoSlide(-1),   // Swipe up / Scroll up
+            onDown: () => gotoSlide(1)   // Swipe down / Scroll down
+        });
+
+        // Run setup
+        initSlider();
+    </script>
+</body>
+</html>

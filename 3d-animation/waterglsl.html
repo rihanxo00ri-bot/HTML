@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLSL Dynamic Procedural Water</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000; }
+        #webgl-container { width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- Shader Programs ---
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            uniform float uTime;
+            uniform vec2 uResolution;
+            uniform vec2 uMouse;
+            varying vec2 vUv;
+
+            // --- 1. Noise Helper Functions (Required for fBM) ---
+            // These generate pseudo-random patterns based on coordinates.
+            float hash(vec2 p) {
+                p = fract(p * vec2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return fract(p.x * p.y);
+            }
+
+            // Standard 2D Value Noise
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f); // Smooth interpolation
+
+                float a = hash(i);
+                float b = hash(i + vec2(1.0, 0.0));
+                float c = hash(i + vec2(0.0, 1.0));
+                float d = hash(i + vec2(1.0, 1.0));
+
+                return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+            }
+
+            // --- 2. Fractal Brownian Motion (fBm) ---
+            // Layers multiple noise passes at different scales/speeds.
+            // This is the core concept for water/clouds/mountains.
+            float fbm(vec2 p) {
+                float value = 0.0;
+                float amplitude = 0.5;
+                float frequency = 1.0;
+                
+                // Add 6 layers (octaves) of noise
+                for (int i = 0; i < 6; i++) {
+                    value += amplitude * noise(p * frequency);
+                    // Double frequency, halve amplitude each step (standard fBM)
+                    frequency *= 2.0;
+                    amplitude *= 0.5;
+                    p += vec2(uTime * 0.02); // Small drift over time for evolution
+                }
+                return value;
+            }
+
+            // --- 3. Main Water Logic ---
+            void main() {
+                // Correct for screen aspect ratio
+                vec2 ratio = vec2(uResolution.x / uResolution.y, 1.0);
+                vec2 uv = vUv * ratio * 4.0; // Scale up coordinates to see pattern
+
+                // Time-based movement vectors (different speeds for depth)
+                vec2 baseFlow = vec2(uTime * 0.1, uTime * 0.05);
+                vec2 secondaryFlow = vec2(uTime * -0.05, uTime * 0.1);
+
+                // --- CAUSTIC EFFECT CALCULATION (Voronoi/Cellular style) ---
+                // We calculate noise, use it to distort coordinates, 
+                // and calculate noise again. This creates sharp, glassy ridges.
+                vec2 p = uv;
+                float n = fbm(p + baseFlow);
+                
+                // Distort p by the previous noise pass (adds turbulence)
+                p += n * 0.4;
+                
+                // Create highly contrast caustic pattern using abs(sin)
+                // This simulates light focusing through ripples
+                float waterPattern = abs(sin(fbm(p + secondaryFlow) * 8.0));
+                
+                // --- COLOR MIXING ---
+                // Deep blue pool water palette
+                vec3 deepColor = vec3(0.0, 0.1, 0.3);
+                vec3 shallowColor = vec3(0.1, 0.6, 0.8);
+                vec3 causticHighLight = vec3(0.8, 1.0, 1.0); // Bright white/aqua highlights
+
+                // Base blend between deep and shallow based on distorted noise
+                vec3 color = mix(deepColor, shallowColor, n);
+
+                // Apply the bright, sharp caustic "ridges"
+                // We use pow() to sharpen the edges of the highlights
+                color = mix(color, causticHighLight, pow(1.0 - waterPattern, 4.0));
+
+                gl_FragColor = vec4(color, 1.0);
+            }
+        `;
+
+        // --- Core Setup (Same boilerplate as previous, minus texture load) ---
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        const uniforms = {
+            uTime: { value: 0.0 },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
+        };
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms
+        });
+
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+        scene.add(mesh);
+
+        // --- Basic Resizing ---
+        function resize() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            renderer.setSize(width, height);
+            uniforms.uResolution.value.set(width, height);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- Animation Loop ---
+        function animate(time) {
+            requestAnimationFrame(animate);
+            // Convert milliseconds to seconds and feed to shader
+            uniforms.uTime.value = time * 0.001; 
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

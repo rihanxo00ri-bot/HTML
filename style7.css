@@ -1,0 +1,128 @@
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+html,body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, #f3e4c9, transparent 40%),
+    radial-gradient(circle at bottom right, #babf94, transparent 35%),
+    linear-gradient(135deg, #a98b76, #bfa28c);
+}
+:root{
+    --color1:#A98B76;
+    --color2:#BFA28C;
+    --color3:#F3e4c9;
+    --color4:#BABF94;
+    --color5:#FFFAF0;
+    --color6:#4B4038;
+}
+
+#nav{
+    background-color: var(--color1);
+    width: 100%;
+    height: auto;
+    
+}
+#nav ul{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    
+}
+#nav ul h4{
+    font-style: italic;
+    margin: 20px;
+    font-weight: 300;
+    font-size: 20px;
+    color: var(--color5);
+}
+
+#nav #text{
+
+    font-size: 270px;
+    font-style: italic;
+    text-transform: capitalize;
+    font-weight: 700;
+    color: var(--color6);
+    margin: 20px;
+    
+    
+}
+    
+
+#gallery {
+width: min(1000px, 100%);
+margin: 0 auto;
+columns: 3 300px;
+column-gap: 14px;
+}
+
+#gallery img {
+  width: 100%;
+  border-radius: 14px;
+}
+  
+#parent{
+    margin: 40px;
+    background-color: var(--color2);
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+#child{
+    border-radius: 10px;
+    width: 300px;
+    height: 300px;
+    background-color: red;
+    margin: 10px; 
+    display: inline-block;
+}
+
+#scroll{
+    display: grid;
+    background-color: var(--color5);
+    grid-template-columns: repeat(3, 1fr) ;
+    
+    margin: 10px;
+}
+
+#block{
+    margin: 40px;
+    animation:  appear  linear;
+    animation-timeline: view();
+    animation-range: entry 0%  cover 40%;
+    height: 250px;
+    background-color: aquamarine;
+}
+@keyframes appear{
+    from{
+        opacity: 0;
+        scale: 0.5;
+    }to {
+        opacity: 1;
+        scale:1
+    }
+}
+#block:nth-child(2 ),#block:nth-child(6 ),
+#block:nth-child(9)
+
+{
+
+   padding: 30px; 
+ grid-column:span 2;
+ background-color: #4B4038;
+}
+
+#block:nth-child(5 ),#block:nth-child(1 ),
+#block:nth-child(3){
+    grid-row: span 2;
+    
+    background-color: brown;
+}
+
+

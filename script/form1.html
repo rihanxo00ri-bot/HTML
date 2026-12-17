@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="stylesheet" href="form1-style.css">
+
+    <title>Document</title>
+
+</head>
+<body>
+    <form action="/form">
+        <fieldset>
+            <legend> Personal Information</legend>
+            <div class="form-row">
+                <div class="form-group"><label for="firstname">FullName
+                </label><input type="text" name="fullname" placeholder=" e.g Rihan" minlength="5"
+                  id="firstname"  required
+                ></div>
+
+                <div class="form-group"><label for="Secondname"> LastName</label>
+                    <input type="text"
+                       name="lastname" required id="Secondname"
+                       minlength="5" placeholder=" e.g Sheikh"
+                    ></div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Personal Contact</legend>
+            <div class="form-row">
+                <div class="form-group"><label for="mail">Email</label>
+                    <input type="email"
+                    required name="email"
+                    id="mail"
+                    placeholder="e.g xyz@gmail.com"
+                    >
+                    
+                </div>
+                <div class="form-group"><label for="number">Contact</label>
+                    <input type="tel"
+                      required  placeholder="+1 (555) 123-4567" name="phone number" id="number"
+
+                    >
+
+                    <small>Minium  10 character</small>
+                    <p class="error-message"> Number is too short</p>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+
+
+
+
+
+</body>
+</html>

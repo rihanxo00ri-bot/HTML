@@ -1,0 +1,175 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body{
+    height: 100vh;
+    width: 100%;
+}
+
+:root{
+    --color1:#03055ef3;
+     --color2:#023e8a;
+      --color3:#0077b6;
+      --color4:#0096c7;
+      --color5:#00b4d8;
+      --color6:#48cae4;
+      --color7:#90e0ef;
+      --color8:#caf0f8;
+     
+}
+
+.dashboard{
+    display: flex;
+
+}
+
+.sidebar{
+    
+    width: 250px;
+background-color: var(--color1);
+    padding: 20px 12px;
+}
+.sidebar h2{
+    font-size: 30px;
+    padding: 12px;
+    color: var(--color8);
+    font-weight: 900;
+     letter-spacing: 1.3px;
+     font-family: sans-serif;
+      font-style: oblique;
+}
+.sidebar li{
+    padding-top: 60px;
+    padding-left: 12px;
+    font-size: 30px;
+    line-height: 50px;
+    font-family: 'Times New Roman', Times, serif;
+    color: #eef2f6;
+    
+}
+
+.main-content{
+    background-color: var(--color7);
+    flex: 1;
+}
+.topbar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--color1);
+    
+}
+.topbar button{
+    
+    height: 50px;
+    width: 50px;
+    margin: 30px ;
+    border-radius: 50%;
+    background-color: aliceblue;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 10px;
+}
+
+.topbar h1{
+    padding: 0 50px;
+    font-size: 40px;
+    letter-spacing: 2px;
+    color: var(--color8);
+  
+}
+.cards{
+    padding: 30px 30px;
+    display: grid;
+    gap: 30px;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 30px 50px;
+   
+    
+}
+.card{
+     
+    border-radius: 2rem;
+    background-color: var(--color8);
+    padding: 30px;
+    white-space: wrap;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.cards h2{
+   
+    margin:  10px 20px;
+    font-size: 20px;
+    text-transform: uppercase;
+    font-weight: 500;
+    text-decoration: underline;
+    font-style: italic;
+    color: red;
+}
+.cards p{
+   font-weight: 600;
+    font-size: 60px;
+    
+
+}
+table {
+  width: 100%;
+  border-collapse: collapse; /* This removes double borders and gaps */
+  margin-top: 20px;
+  font-family: sans-serif;
+}
+
+td, tr{
+    padding: 15px;
+    text-align: center;
+}
+
+thead, tr{
+    color: hsl(208, 74%, 45%);
+    font-weight: bold;
+}
+
+
+    
+    
+
+
+
+.activity h2{
+    font-family: cursive;
+    font-size: 50px;
+    text-transform: capitalize;
+    color: rgb(190, 7, 7);
+    text-align: center;
+    letter-spacing: 2px;
+    padding-bottom: 18px;
+
+}
+
+.activity  ul li {
+    line-height: 40px;
+    list-style: none;
+    
+}
+.activity ul span{
+    color: red;
+    font-weight: 700;
+    font-size: x-large;
+    display: block;
+    margin-bottom: 5px;
+    text-align: center;
+}
+.activity ul p {
+text-align: center;
+font-weight: bold;
+font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+.activity strong{
+    color: green;
+    text-transform: capitalize;
+}

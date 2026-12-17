@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Interactive Studio Room — Three.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-day: #dbe7f0;
+      --bg-night: #0b101b;
+      --panel-bg: rgba(15, 22, 36, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --accent: #38bdf8;
+      --warm: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, var(--bg-night) 80%);
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      transition: background 0.8s ease;
+    }
+
+    body.day-mode {
+      background: radial-gradient(circle at 50% 30%, #f1f5f9 0%, #cbd5e1 85%);
+      color: #0f172a;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Top Header Overlay */
+    header {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      right: 28px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .brand {
+      pointer-events: auto;
+    }
+
+    .brand h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 span {
+      color: var(--accent);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      pointer-events: auto;
+      background: var(--panel-bg);
+      color: #f8fafc;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .theme-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    /* 3D Projected Hotspot Pins */
+    #hotspots-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+      transition: transform 0.25s, background 0.25s;
+    }
+
+    .pin:hover {
+      transform: translate(-50%, -50%) scale(1.2);
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    /* Info Drawer Card */
+    .info-card {
+      position: fixed;
+      right: 28px;
+      bottom: 92px;
+      width: 310px;
+      background: var(--panel-bg);
+      color: #f8fafc;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      border-radius: 18px;
+      padding: 20px;
+      z-index: 20;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .info-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .info-card .tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .info-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: rgba(248, 250, 252, 0.8);
+      margin-bottom: 14px;
+    }
+
+    .close-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Camera Bar */
+    .camera-dock {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      padding: 6px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-btn {
+      background: transparent;
+      border: none;
+      color: rgba(248, 250, 252, 0.8);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s;
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover,
+    .dock-btn.active {
+      background: var(--accent);
+      color: #09111e;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Studio <span>3D</span> Room</h1>
+      <p>Drag to orbit • Scroll to zoom • Click pins to inspect</p>
+    </div>
+    <button class="theme-btn" id="theme-toggle">☀️ Switch to Day</button>
+  </header>
+
+  <div id="canvas-container"></div>
+
+  <!-- 3D Projected Pins -->
+  <div id="hotspots-layer">
+    <button class="pin" data-zone="desk" id="pin-desk">1</button>
+    <button class="pin" data-zone="bed" id="pin-bed">2</button>
+    <button class="pin" data-zone="shelf" id="pin-shelf">3</button>
+  </div>
+
+  <!-- Info Drawer -->
+  <div class="info-card" id="info-card">
+    <div class="tag" id="card-tag">Zone 01</div>
+    <h3 id="card-title">Creator Workstation</h3>
+    <p id="card-desc">Ultrawide display, warm task lamp, and custom mechanical keyboard positioned beside the window.</p>
+    <button class="close-card" id="close-card">Reset Overview</button>
+  </div>
+
+  <!-- Camera Preset Dock -->
+  <div class="camera-dock">
+    <button class="dock-btn active" data-zone="overview">Overview</button>
+    <button class="dock-btn" data-zone="desk">Workstation</button>
+    <button class="dock-btn" data-zone="bed">Lounge Bed</button>
+    <button class="dock-btn" data-zone="shelf">Bookshelf</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ==========================================
+    // 1. SCENE, CAMERA & RENDERER
+    // ==========================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(8.5, 6.8, 8.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.05;
+    controls.minDistance = 4;
+    controls.maxDistance = 18;
+    controls.target.set(0, 1.3, 0);
+
+    // ==========================================
+    // 2. LIGHTING (NIGHT & DAY MODES)
+    // ==========================================
+    const hemiLight = new THREE.HemisphereLight(0x64748b, 0x1e293b, 0.75);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0x93c5fd, 1.1);
+    sunLight.position.set(-7, 10, -5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 25;
+    sunLight.shadow.camera.left = -6;
+    sunLight.shadow.camera.right = 6;
+    sunLight.shadow.camera.top = 6;
+    sunLight.shadow.camera.bottom = -6;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Warm desk lamp light
+    const deskLampLight = new THREE.PointLight(0xffb74d, 3.2, 6.5);
+    deskLampLight.position.set(-1.35, 2.35, -1.65);
+    deskLampLight.castShadow = true;
+    scene.add(deskLampLight);
+
+    // Monitor screen glow
+    const screenLight = new THREE.PointLight(0x38bdf8, 1.6, 4.5);
+    screenLight.position.set(-0.3, 2.05, -1.4);
+    scene.add(screenLight);
+
+    // ==========================================
+    // 3. PROCEDURAL TEXTURES
+    // ==========================================
+    function createWoodTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#7c4d2b';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Wood planks
+      const planks = 8;
+      const h = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#855330' : '#734525';
+        ctx.fillRect(0, i * h, 512, h - 2);
+        ctx.fillStyle = '#4a2b15';
+        ctx.fillRect(0, i * h + h - 2, 512, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      return tex;
+    }
+
+    function createScreenTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Fake UI code/dashboard blocks
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(28, 32, 140, 14);
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillRect(28, 60, 220, 90);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(270, 60, 210, 40);
+      ctx.fillStyle = '#10b981';
+      ctx.fillRect(270, 112, 210, 38);
+      ctx.fillStyle = 'rgba(56,189,248,0.35)';
+      ctx.fillRect(28, 168, 452, 54);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // ==========================================
+    // 4. BUILD THE 3D ROOM ARCHITECTURE
+    // ==========================================
+    const room = new THREE.Group();
+    scene.add(room);
+
+    function makeBox(w, h, d, material, x, y, z, shadow = true) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = shadow;
+      mesh.receiveShadow = true;
+      room.add(mesh);
+      return mesh;
+    }
+
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.85 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x18202c, roughness: 0.7 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: createWoodTexture(), roughness: 0.65 });
+
+    // Base & Hardwood Floor
+    makeBox(5.4, 0.3, 5.4, trimMat, 0, -0.15, 0);
+    makeBox(5.0, 0.08, 5.0, floorMat, 0, 0.04, 0);
+
+    // Back Wall (with Window Cutout composed of 4 segments)
+    makeBox(5.2, 0.9, 0.2, wallMat, -0.1, 0.45, -2.5);   // Bottom below window
+    makeBox(5.2, 0.65, 0.2, wallMat, -0.1, 2.88, -2.5);  // Top above window
+    makeBox(1.5, 1.65, 0.2, wallMat, -1.95, 1.72, -2.5); // Left of window
+    makeBox(1.9, 1.65, 0.2, wallMat, 1.55, 1.72, -2.5);  // Right of window
+
+    // Left Wall
+    makeBox(0.2, 3.2, 5.2, wallMat, -2.6, 1.6, 0);
+
+    // Window Frame & Glowing Sky Pane
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+    makeBox(1.85, 0.08, 0.24, frameMat, -0.3, 0.92, -2.5);
+    makeBox(1.85, 0.08, 0.24, frameMat, -0.3, 2.52, -2.5);
+    makeBox(0.08, 1.65, 0.24, frameMat, -1.2, 1.72, -2.5);
+    makeBox(0.08, 1.65, 0.24, frameMat, 0.6, 1.72, -2.5);
+    makeBox(0.05, 1.6, 0.22, frameMat, -0.3, 1.72, -2.5); // Center mullion
+
+    const windowGlassMat = new THREE.MeshBasicMaterial({ color: 0x1e3a8a });
+    const windowGlass = makeBox(1.75, 1.55, 0.04, windowGlassMat, -0.3, 1.72, -2.52, false);
+
+    // ==========================================
+    // 5. FURNITURE & PROPS
+    // ==========================================
+    const deskWoodMat = new THREE.MeshStandardMaterial({ color: 0xb47b49, roughness: 0.5 });
+    const metalDarkMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.3 });
+
+    // --- DESK SETUP (Back-Left under window) ---
+    makeBox(2.2, 0.09, 1.0, deskWoodMat, -0.45, 1.15, -1.8); // Tabletop
+    makeBox(0.08, 1.1, 0.88, metalDarkMat, -1.45, 0.58, -1.8); // Left leg
+    makeBox(0.08, 1.1, 0.88, metalDarkMat, 0.55, 0.58, -1.8);  // Right leg
+
+    // Ultrawide Monitor
+    makeBox(0.26, 0.03, 0.2, metalDarkMat, -0.35, 1.21, -2.02); // Stand base
+    makeBox(0.06, 0.28, 0.06, metalDarkMat, -0.35, 1.35, -2.05); // Stand neck
+    makeBox(1.18, 0.56, 0.05, metalDarkMat, -0.35, 1.66, -2.0);  // Bezel
+    const screenMat = new THREE.MeshStandardMaterial({
+      map: createScreenTexture(),
+      emissive: 0xffffff,
+      emissiveMap: createScreenTexture(),
+      emissiveIntensity: 0.85
+    });
+    makeBox(1.12, 0.5, 0.02, screenMat, -0.35, 1.66, -1.97, false);
+
+    // Mechanical Keyboard & Mousepad
+    makeBox(0.75, 0.01, 0.32, new THREE.MeshStandardMaterial({ color: 0x1e293b }), -0.35, 1.2, -1.58);
+    makeBox(0.46, 0.03, 0.16, new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }), -0.42, 1.215, -1.58);
+    makeBox(0.08, 0.03, 0.12, new THREE.MeshStandardMaterial({ color: 0x38bdf8 }), -0.06, 1.215, -1.58);
+
+    // Desk Lamp
+    const lampMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
+    makeBox(0.2, 0.03, 0.2, metalDarkMat, -1.32, 1.21, -1.95);
+    makeBox(0.04, 0.45, 0.04, metalDarkMat, -1.32, 1.44, -1.95);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 24), lampMat);
+    shade.position.set(-1.26, 1.66, -1.88);
+    shade.rotation.z = -0.35;
+    room.add(shade);
+
+    // Swivel Chair
+    const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 });
+    makeBox(0.56, 0.09, 0.54, chairMat, -0.35, 0.68, -1.12); // Seat
+    makeBox(0.52, 0.58, 0.08, chairMat, -0.35, 1.0, -0.87);  // Backrest
+    makeBox(0.07, 0.55, 0.07, metalDarkMat, -0.35, 0.36, -1.12); // Stem
+    makeBox(0.52, 0.05, 0.07, metalDarkMat, -0.35, 0.1, -1.12);  // Base cross 1
+    makeBox(0.07, 0.05, 0.52, metalDarkMat, -0.35, 0.1, -1.12);  // Base cross 2
+
+    // --- LOUNGE BED (Front-Left) ---
+    const bedFrameMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 });
+    const mattressMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 });
+    const blanketMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.8 });
+    const pillowMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.75 });
+
+    makeBox(1.55, 0.28, 2.35, bedFrameMat, -1.65, 0.22, 1.05);   // Frame
+    makeBox(1.44, 0.22, 2.24, mattressMat, -1.65, 0.46, 1.05);   // Mattress
+    makeBox(1.48, 0.24, 1.45, blanketMat, -1.65, 0.47, 1.45);    // Duvet
+    makeBox(0.62, 0.14, 0.38, pillowMat, -1.96, 0.62, 0.22);     // Pillow 1
+    makeBox(0.62, 0.14, 0.38, pillowMat, -1.32, 0.62, 0.22);     // Pillow 2
+
+    // Cozy Round Area Rug
+    const rug = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.35, 1.35, 0.03, 48),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.95 })
+    );
+    rug.position.set(0.65, 0.09, 0.55);
+    rug.receiveShadow = true;
+    room.add(rug);
+
+    // --- FLOATING BOOKSHELF & POTTED PLANT (Back-Right) ---
+    makeBox(1.25, 0.07, 0.34, deskWoodMat, 1.65, 2.15, -2.25);
+    makeBox(1.25, 0.07, 0.34, deskWoodMat, 1.65, 1.55, -2.25);
+
+    // Colorful Books
+    const bookColors = [0xef4444, 0x38bdf8, 0xf59e0b, 0x10b981, 0xa855f7];
+    bookColors.forEach((col, i) => {
+      makeBox(
+        0.08,
+        0.32 + (i % 2) * 0.06,
+        0.24,
+        new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 }),
+        1.22 + i * 0.1,
+        2.34,
+        -2.25
+      );
+    });
+
+    // Potted Monstera Plant in Back-Right Corner
+    const pot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.26, 0.2, 0.42, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 })
+    );
+    pot.position.set(1.95, 0.29, -1.95);
+    pot.castShadow = true;
+    room.add(pot);
+
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 });
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), leafMat);
+      leaf.scale.set(1.2, 0.45, 0.8);
+      leaf.position.set(
+        1.95 + Math.cos(angle) * 0.18,
+        0.65 + (i % 2) * 0.14,
+        -1.95 + Math.sin(angle) * 0.18
+      );
+      leaf.rotation.y = angle;
+      leaf.castShadow = true;
+      room.add(leaf);
+    }
+
+    // ==========================================
+    // 6. HOTSPOT CAMERA ZONES & PROJECTED PINS
+    // ==========================================
+    const zones = {
+      overview: {
+        pos: new THREE.Vector3(8.5, 6.8, 8.5),
+        target: new THREE.Vector3(0, 1.3, 0),
+        showCard: false
+      },
+      desk: {
+        pos: new THREE.Vector3(1.6, 2.5, 1.2),
+        target: new THREE.Vector3(-0.45, 1.45, -1.85),
+        tag: 'Zone 01 • Focus',
+        title: 'Creator Workstation',
+        desc: 'Ultrawide IPS display, warm amber task lamp, and low-profile mechanical keyboard positioned for natural window light.',
+        showCard: true
+      },
+      bed: {
+        pos: new THREE.Vector3(2.4, 2.6, 3.6),
+        target: new THREE.Vector3(-1.55, 0.55, 1.05),
+        tag: 'Zone 02 • Rest',
+        title: 'Minimalist Lounge Bed',
+        desc: 'Low-profile matte slate frame with plush orthopedic mattress, ocean-blue duvet, and warm mustard accent pillows.',
+        showCard: true
+      },
+      shelf: {
+        pos: new THREE.Vector3(0.4, 2.7, 1.1),
+        target: new THREE.Vector3(1.65, 1.85, -2.1),
+        tag: 'Zone 03 • Decor',
+        title: 'Floating Library & Flora',
+        desc: 'Solid oak wall shelves holding curated design books beside a terracotta-potted indoor plant.',
+        showCard: true
+      }
+    };
+
+    const pinAnchors = {
+      desk: new THREE.Vector3(-0.35, 2.15, -1.9),
+      bed: new THREE.Vector3(-1.65, 1.05, 1.05),
+      shelf: new THREE.Vector3(1.65, 2.65, -2.2)
+    };
+
+    const infoCard = document.getElementById('info-card');
+    const dockBtns = document.querySelectorAll('.dock-btn');
+
+    function focusZone(zoneKey) {
+      const z = zones[zoneKey];
+      if (!z) return;
+
+      dockBtns.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.zone === zoneKey);
+      });
+
+      gsap.to(camera.position, {
+        x: z.pos.x,
+        y: z.pos.y,
+        z: z.pos.z,
+        duration: 1.15,
+        ease: 'power3.inOut'
+      });
+
+      gsap.to(controls.target, {
+        x: z.target.x,
+        y: z.target.y,
+        z: z.target.z,
+        duration: 1.15,
+        ease: 'power3.inOut'
+      });
+
+      if (z.showCard) {
+        document.getElementById('card-tag').textContent = z.tag;
+        document.getElementById('card-title').textContent = z.title;
+        document.getElementById('card-desc').textContent = z.desc;
+        infoCard.classList.add('visible');
+      } else {
+        infoCard.classList.remove('visible');
+      }
+    }
+
+    dockBtns.forEach((btn) => {
+      btn.addEventListener('click', () => focusZone(btn.dataset.zone));
+    });
+
+    document.querySelectorAll('.pin').forEach((pin) => {
+      pin.addEventListener('click', () => focusZone(pin.dataset.zone));
+    });
+
+    document.getElementById('close-card').addEventListener('click', () => {
+      focusZone('overview');
+    });
+
+    // ==========================================
+    // 7. DAY / NIGHT LIGHTING TOGGLE
+    // ==========================================
+    let isDay = false;
+    const themeBtn = document.getElementById('theme-toggle');
+
+    themeBtn.addEventListener('click', () => {
+      isDay = !isDay;
+      document.body.classList.toggle('day-mode', isDay);
+      themeBtn.textContent = isDay ? '🌙 Switch to Night' : '☀️ Switch to Day';
+
+      gsap.to(sunLight, { intensity: isDay ? 2.6 : 1.1, duration: 0.8 });
+      sunLight.color.setHex(isDay ? 0xfffbeb : 0x93c5fd);
+      gsap.to(hemiLight, { intensity: isDay ? 1.4 : 0.75, duration: 0.8 });
+      gsap.to(deskLampLight, { intensity: isDay ? 0.5 : 3.2, duration: 0.8 });
+      windowGlassMat.color.setHex(isDay ? 0xbae6fd : 0x1e3a8a);
+    });
+
+    // ==========================================
+    // 8. PROJECT 3D PINS TO SCREEN & ANIMATE
+    // ==========================================
+    const tempV = new THREE.Vector3();
+    function updatePins() {
+      Object.entries(pinAnchors).forEach(([key, vec]) => {
+        tempV.copy(vec).project(camera);
+        const x = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-tempV.y * 0.5 + 0.5) * window.innerHeight;
+        const el = document.getElementById(`pin-${key}`);
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      });
+    }
+
+    // Subtle entrance animation
+    room.scale.set(0.85, 0.85, 0.85);
+    gsap.to(room.scale, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'back.out(1.4)' });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      updatePins();
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

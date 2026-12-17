@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html,body{
+            height: 100%;
+            width: 100%;
+        }
+        :root{
+            --padding-m:6px;
+            --padding-s:8px;
+           --padding-l:10px;
+           --padding-appshell:14px;
+           --product-info-gap:6px;
+            --btn-margin-left:50px;
+            --btn-font-size:16px;
+           --border-radius-s: 10px;
+            --border-radius-l: 30px;
+               --btn-scroll:50%;
+               --margin-l:10px;
+               --margin-x:14px;
+               --margin-xl:16px;
+               --margin-xxl:18px;
+               --font-l:16px;
+               --font-xl:18px;
+               --font-xxl:20px;
+               --font-xxxl:26px;
+
+           /*color*/
+           --btn-color:yellow;
+           --btn--offset-price:red;
+           --shell-color: rgba(12, 107, 79, 0.537);
+        }
+        .top-hero-title{
+            background-color: rgba(0, 100, 0, 0.616);
+            padding: var(--padding-s);
+        }
+        .app-shell{
+            padding: var(--padding-appshell);
+        }
+        .product-shell{
+              height: 430px;
+              width: 260px;
+              background-color: var(--shell-color);
+              overflow: hidden;
+              
+        }
+        .product-image{
+            width: 100%;
+            height: 240px;
+            padding: var(--padding-s);
+           position: relative;
+            
+
+        }
+        .product-image img{
+            height: 100%;
+            width: 100%;
+            object-fit: cover;
+            border-radius: var(--border-radius-s);
+        }
+        .product-info{
+            padding: var(--padding-l);
+            display: flex;
+            flex-direction: column;
+            gap: var(--product-info-gap)
+        }
+        .product-name{
+            font-family: sans-serif;
+            font-weight: 300;
+            /*coustume color of product name*/
+
+        }
+        .product-details{
+            font-family: fantasy;
+        }
+        .product-price{
+            font-weight: 600;
+            font-size: 20px;
+        }
+        .product-price small{
+            text-decoration: line-through;
+            padding-left: var(--padding-m);
+            color: red;
+        }
+        .order-btn{
+            padding: var(--padding-s);
+            width: 120px;
+            border-radius: var(--border-radius-s);
+            border: none;
+            outline: none;
+            background-color: yellow;
+            font-size: var(--btn-font-size);
+            display: block;
+            margin: 0 auto;
+            cursor: pointer;
+        }
+
+        .prev-btn, .next-btn{
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.7);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--btn-scroll);
+            font-size: var(--btn-font-size);
+            display:flex ;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: background-color 0.2s;
+        }
+        .prev-btn{left: 15px;}
+        .next-btn{right: 15px;}
+        .prev-btn:hover, .next-btn:hover {
+            background-color: rgba(255, 255, 255, 1)
+        }
+
+        .headline-content{
+             font-family: monospace;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             gap: var(--product-info-gap);
+        }
+        .headline-content p{
+            color: green;
+            
+        }
+        .product-form{
+            margin:var(--margin-xl) ;
+            background-color: rgba(255, 248, 220, 0.416);
+            border-radius: var(--border-radius-l);
+            
+        }
+        form, fieldset{
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-transform: capitalize;
+            color: rgb(47, 128, 0);
+            font-size: var(--font-xl);
+            font-weight: 600;
+            font-family: sans-serif;
+            padding: var(--padding-l);
+        }
+        fieldset{
+            border-radius: var(--border-radius-l);
+        }
+        legend{
+            color: crimson;
+        }
+        input{
+            width: 400px;
+            padding: var(--padding-l);
+             border-radius: var(--border-radius-l);
+        }
+        form button{
+             display: block;
+             margin: 0 auto;
+        
+        }
+        .btn-form{
+            padding: var(--padding-l);
+            cursor: pointer;
+            background-color: green;
+            color: white;
+            border-radius: var(--border-radius-l);
+            width: 100%;
+            max-width:400px ;
+            display: flex;
+            justify-content: center;
+        }
+
+        .product-catlog h1{
+                display: flex;
+                justify-content: center;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                margin: 30px;
+                color: rgb(79, 117, 187);
+
+        }
+
+        .products-catlog{
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 20px 0px; 
+
+        }
+
+        .img-source{
+             padding: var(--padding-l);
+             width: 400px;
+             border-radius: var(--border-radius-l);
+        }
+
+
+    </style>
+</head>
+<body>
+    
+     <div class="top-hero-title"><h1>Create Your Product</h1></div>
+
+    <div class="app-shell">
+
+        <div class="headline-content">
+            <h2>Read Instructions</h2>
+            <p>fill out evry single details carefully , and  none of them be blank </p>
+            <p>Read the label and fill it.</p>
+        </div>
+  <br> <br>
+        <main class="product-form">
+            <form action="" method="post" id="product-form">
+                <fieldset>
+                    <legend>Product-info</legend>
+                    <label for="item-name">Product-name</label>
+                    <input type="text" id="item-name" name="item-name" placeholder="Enter prodcut name e.g: Sunglasses">
+          
+                    <label for="item-details">product-details</label>
+                    <input type="text" id="item-details"  name="item-details" placeholder="Enter product details" >
+                 
+                       <label for="item-price">Product Price</label>
+                       <input type="text" id="item-price" name="item-price" placeholder="Enter price of product e.g: $499">
+
+                       <label for="item-offset">offset-price</label>
+                       <input type="text" id="item-offset" name="item-offset" placeholder="Enter offset price e.g:$699">
+                </fieldset>
+
+                <fieldset>
+                    <label for="upload-method">Choose Image Source:</label>
+                         <select name="upload-method" id="upload-method" onchange="toggleInput(this.value)" class="img-source">
+                            <option value="file">Upload local</option>
+                            <option value="url">Paste Image URL</option>
+                         </select>
+
+                </fieldset>
+                
+
+
+
+
+                <fieldset>
+                    <legend>Product image Section</legend>
+                    <label for="imagecount">How many images do u want to upload? (Min: 1, Max: 10)</label>
+                     <input type="number" id="imagecount" min="1" max="10" value="1">
+                </fieldset>
+
+
+                 
+                <fieldset>
+                    <legend>Image Upload</legend>
+                    <div id="inputcontainer">
+                        
+                        
+                     <div id="imginputcontainer">
+                         <label for="product_file">Image 1:</label>
+                             <input type="file" id="product_file" name="images[]" accept="image/*" class="product-src-input" >
+                       </div>
+
+                       <div id="url-input-wrapper" style="display: none;">
+                        <label for= "product_url" >Image 1:</label>
+                        <input type="text" id="product_url" name="product_url[]" accept="image/*" class="product-src-input" >
+                       
+                     </div>
+                          
+                       
+                            
+                    </div>
+                </fieldset>
+                <button type="submit" class="btn-form">Submit Details</button>
+            </form>
+        </main>  
+       <div class="product-catlog"><h1>Products Catlog </h1></div>
+        <div class="products-catlog">
+        
+        </div>
+    
+    
+        
+    </div>
+    </div>
+    <script>
+     
+
+        const defaultImages = [
+    "https://images.unsplash.com/photo-1511499767150-a48a237f0083",
+    "https://images.unsplash.com/photo-1572635196237-14b3f281503f",
+    "https://images.unsplash.com/photo-1508296695146-257a814070b4",
+    "https://images.unsplash.com/photo-1517841905240-472988babdf9"
+         ];
+
+         let productState = [];
+          
+         form.addEventListener("submit", function(event) {
+         event.preventDefault();
+         const newProduct ={
+            id:Date.now(),
+            name: document.getElementById("item-name").value || "Unmaed Product", 
+            details:document.getElementById('item-details').value || "No details",
+            price:document.getElementById('item-price').value || "$0",
+            offsetPrice:document.getElementById('item-offset').value || "",
+            images:getUploadImagesArray()
+         }
+
+         productState.push(newProduct);
+
+         renderCatalog();
+         form.reset();
+         });
+
+         
+
+         function renderCatalog(){
+            const catalogContainer = document.querySelector(".products-catlog");
+            catalogContainer.innerHTML = "";
+         }
+        
+        const image = document.querySelector(".product-image img");
+
+        function toggleInput(value){
+            const filewrapper = document.getElementById("imginputcontainer");
+            const urlWrapper = document.getElementById("url-input-wrapper");
+
+            if(value === 'file'){
+                filewrapper.style.display = 'block';
+                urlWrapper.style.display ='none';
+                document.getElementById('product_url').value = '';
+            }else{
+                 filewrapper.style.display = 'none';
+                urlWrapper.style.display ='block';
+                document.getElementById('product_file').value = '';
+            }
+        }
+       
+     
+       
+
+        const imageCountInput = document.getElementById("imagecount");
+        const uploadmethod = document.getElementById("upload-method")
+        const inputcontainer = document.getElementById("inputcontainer")
+
+        imageCountInput.addEventListener("input", function(){
+             let count = parseInt(this.value) || 1;
+             const min = parseInt(this.min) || 1;
+             const max = parseInt(this.max) || 1;
+
+             if(count < min){
+                count =min;
+                this.value = min;
+             }else if(count > max ){
+                count = max;
+                this.value = max;
+             }
+            inputcontainer.innerHTML = "";
+
+            for(let i =1; i <= count; i++){
+                const wrapper = document.createElement("div");
+                wrapper.style.margin = "10px";
+                if(uploadmethod.value === 'url'){
+                    wrapper.innerHTML = `
+                        <label>Image ${i}:</label>
+                        <input type="text"  name="product_url[]" accept="image/*" class="product-src-input">
+                    `
+                }else{
+                
+                wrapper.innerHTML = `
+               <label >Image ${i} URL:</label>
+                             <input type="file"  name="images[]" accept="image/*" class="product-src-input" > 
+                   `;
+                }
+                   inputcontainer.appendChild(wrapper);
+            }
+        })
+      
+
+      
+    const itemname = document.getElementById('item-name'); 
+    const itemdetails = document.getElementById('item-details'); 
+    const itemprice = document.getElementById('item-price'); 
+    const itemimg = document.getElementById('img_1'); 
+    const itemoffset = document.getElementById('item-offset'); 
+    
+     
+    const form = document.getElementById("product-form");
+
+    form.addEventListener("submit", function(event){
+           event.preventDefault();
+
+
+    let uploadImages = [];       
+    const inputElements = document.querySelectorAll(".product-src-input");
+
+   inputElements.forEach(input =>{
+    if(input.type ==='file' && input.files && input.files[0]){
+        let localImageUrl = URL.createObjectURL(input.files[0]);
+        uploadImages.push(localImageUrl);
+    }
+    else if (input.type === "text" && input.value.trim() !== "") {
+        // If it's a URL text string, grab the raw text value directly
+        uploadImages.push(input.value.trim());
+    }
+
+    
+   }) 
+   if (uploadImages.length === 0) {
+    uploadImages = defaultImages;
+}
+
+    const offsetValue = itemoffset.value;
+           
+    let productshell = document.createElement('div');
+     productshell.classList.add('product-shell');
+
+    let productinfo = document.createElement('div');
+     productinfo.classList.add("product-info");
+    
+
+    let productname= document.createElement('h2');
+     productname.classList.add("product-name");
+     productname.textContent = itemname.value;
+
+    let productimg = document.createElement('div');  
+    productimg.classList.add("product-image");
+
+    let img = document.createElement("img");
+    img.src = uploadImages[0];
+
+
+    let productdetails = document.createElement('p');
+    productdetails.classList.add("product-details");
+    productdetails.textContent = itemdetails.value;
+   
+    let productprice = document.createElement('p');
+    productprice.classList.add("product-price");
+    productprice.textContent = itemprice.value;
+    
+        let orderBtn = document.createElement("button");
+        orderBtn.classList.add("order-btn");
+        orderBtn.textContent = "Buy Now";
+     
+    let offsetPrice =document.createElement("small");   
+    offsetPrice.textContent = itemoffset.value;  
+
+    const prevBtn =document.createElement("button");
+     prevBtn.classList.add("prev-btn");
+      prevBtn.textContent ='❮';
+      prevBtn.type = "button";
+
+    const nextBtn= document.createElement("button");
+    nextBtn.classList.add("next-btn");
+    nextBtn.textContent='❯';
+    nextBtn.type = "button";
+
+    productimg.appendChild(prevBtn);
+    productimg.appendChild(nextBtn);
+    productimg.appendChild(img);
+    productinfo.appendChild(productname);
+    productinfo.appendChild(productdetails);
+    productprice.appendChild(offsetPrice);
+    productinfo.appendChild(productprice);
+    productinfo.appendChild(orderBtn);
+    productshell.appendChild(productimg);
+    productshell.appendChild(productinfo);
+
+const catalog =
+document.querySelector(".products-catlog");
+
+catalog.appendChild(productshell);
+
+function productimgslider(cardimages)
+       {
+
+       let currentIndex = 0; 
+            nextBtn.addEventListener("click", (e) =>{
+                e.preventDefault()
+          currentIndex++;
+         if(currentIndex >= cardimages.length){
+            currentIndex = 0;
+        } 
+
+        img.src = cardimages[currentIndex];
+       })
+
+       prevBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        currentIndex--;
+        if(currentIndex < 0){
+            currentIndex = cardimages.length - 1;
+        } 
+        img.src = cardimages[currentIndex];
+
+       });
+       }
+
+       productimgslider(uploadImages);
+     form.reset();  
+    })
+
+    </script>
+    
+</body>
+</html>

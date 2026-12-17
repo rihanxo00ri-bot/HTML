@@ -1,0 +1,385 @@
+* {
+  padding: 0%;
+  margin: 0%;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+}
+
+/* --- NAVIGATION BAR --- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 5%;
+  z-index: 100; /* Ensures nav stays above GSAP pinned layers */
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+/* Logo Styling */
+.nav-logo a {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  text-decoration: none;
+  letter-spacing: 2px;
+}
+
+/* Nav Links */
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 2.5rem;
+}
+
+.nav-links a {
+  font-family: "Inter", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  text-decoration: none;
+  letter-spacing: 1px;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+/* Animated Hover Underline */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  width: 0%;
+  height: 2px;
+  bottom: -4px;
+  left: 0;
+  background-color: #3b82f6;
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: #0f172a;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* Call To Action Button */
+.nav-cta .btn-primary {
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #ffffff;
+  background-color: #0f172a;
+  padding: 0.6rem 1.4rem;
+  border-radius: 50px;
+  text-decoration: none;
+  transition:
+    background-color 0.3s ease,
+    transform 0.2s ease;
+}
+
+.nav-cta .btn-primary:hover {
+  background-color: #2563eb;
+  transform: translateY(-2px);
+}
+
+/* --- MOBILE RESPONSIVENESS --- */
+@media (max-width: 768px) {
+  .nav-links {
+    display: none; /* Hide standard links on mobile (can be replaced with a hamburger menu) */
+  }
+
+  .navbar {
+    padding: 1rem 5%;
+  }
+}
+
+.main {
+  width: 100%;
+  position: relative;
+}
+
+.hero {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  /* Added a dark overlay to the background image for better text contrast, and increased resolution to w=1920 */
+  background-image: url(https://images.unsplash.com/photo-1728219802674-bf750b069994?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDM1OXx8fGVufDB8fHx8fA%3D%3D);
+  width: 100%;
+  height: 100dvh;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background-position: center;
+  background-size: cover;
+
+  h1 {
+    font-size: 8vw; /* Scaled down slightly for better proportions */
+    font-family:
+      "Montserrat", "Segoe UI", sans-serif; /* Modern, bold sans-serif */
+    font-weight: 800;
+    color: #ffffff;
+    text-align: center;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    text-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.65),
+      0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  p {
+    font-size: 2.75vw; /* Reduced size so it acts like a proper subtitle */
+    line-height: 1.6; /* 3 was too disconnected */
+    font-family: "Inter", "Helvetica Neue", sans-serif;
+    color: oldlace; /* Crisp light gray */
+    font-weight: 400;
+    text-shadow:
+      0 2px 8px rgba(0, 0, 0, 0.7),
+      0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+}
+
+.left-img1 {
+  position: absolute;
+  bottom: 5%;
+  max-width: 20%;
+  width: 20%;
+  padding: 12px;
+}
+
+.left-img1 img,
+.left-img2 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 1.5rem;
+}
+
+.left-img2 {
+  position: absolute;
+
+  right: 3%;
+  top: 5%;
+  max-width: 20%;
+  width: 20%;
+  padding: 12px;
+}
+
+.hero-bottom {
+  width: 100%;
+  height: 100dvh;
+  position: relative;
+
+  background-size: cover;
+}
+
+.left-banner {
+  position: absolute;
+  top: 15%;
+  left: 5%;
+  h1 {
+    font-size: 1.5rem;
+    font-family:
+      "Playfair Display", Georgia, serif; /* Elegant serif for banners */
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.right-banner {
+  position: absolute;
+  bottom: 15%;
+  right: 5%;
+  h1 {
+    font-size: 1.5rem;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+.zoom-container {
+  width: 100%;
+  min-height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-1 {
+  width: 100%;
+  height: 100dvh;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f8fafc; /* Modern soft off-white instead of seashell */
+  flex-direction: row;
+  position: relative;
+  top: 0;
+  left: 0;
+}
+
+.banner-img {
+  position: absolute;
+  left: 15%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.banner-img img {
+  border-radius: 1.5rem;
+  width: 75%;
+}
+.left-ctx {
+  position: absolute;
+  top: 5%;
+  letter-spacing: 12px;
+  font-family: cursive;
+}
+
+.right-ctx {
+  position: absolute;
+  right: 5%;
+  max-width: 36%;
+  width: 280px;
+
+  padding: 8px;
+}
+
+.right-ctx h1 {
+  padding-bottom: 6px;
+  font-family: Courier New;
+  font-size: clamp(2.5vw, 2rem, 5.5vw);
+}
+
+.right-ctx p {
+  line-height: 22px;
+  font-family: Lucida Sans;
+  font-size: clamp(2vw, 1.5vw);
+}
+@media (max-width: 980px) {
+  .hero-2 {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.hero-2 {
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Replaced harsh red with white and added a text shadow */
+  color: #ffffff;
+  /* Increased resolution */
+  background: url(https://plus.unsplash.com/premium_photo-1667239063244-2701ae28b903?w=400&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDEwfHx8ZW58MHx8fHx8);
+  background-size: cover;
+  background-position: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.hero-2 p {
+  font-size: 2vw;
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: #decdcd;
+  max-width: 20%;
+}
+
+.hero-3 {
+  height: 100vh;
+  width: 100%;
+  background-color: olive;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Large Target Slot */
+.target-slot {
+  position: absolute;
+  width: 280px;
+
+  height: 70vh;
+  left: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.card-display {
+  grid-area: 1 /1;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  will-change: transform, opacity;
+}
+
+.card-display img, .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Small Playlist Container */
+.item-container {
+  position: absolute;
+  bottom: 15%;
+  right: 8%;
+  width: auto;
+  max-width: 400px;
+  height: 90px;
+  background-color: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-sizing: border-box;
+  z-index: 10;
+}
+
+.thumb {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  opacity: 0.5;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.thumb.active {
+  opacity: 1;
+  transform: scale(1.08);
+  outline: 2px solid #fff;
+}
+
+

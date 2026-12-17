@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smooth GSAP Animation with Lenis</title>
+
+    <!-- 1. Lenis Recommended CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.18/dist/lenis.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* IMPORTANT: Do NOT set height: 100% on body when using GSAP pinning */
+        body {
+            width: 100%;
+            background-color: #000;
+        }
+
+        .wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .page {
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 5vw;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: #fff;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.3);
+            will-change: transform;
+        }
+
+        #page1 { background: rgb(222, 14, 167); z-index: 1; }
+        #page2 { background: rgb(49, 56, 187); z-index: 2; }
+        #page3 { background: rgb(252, 0, 13); z-index: 3; }
+        #page4 { background: rgb(225, 89, 15); z-index: 4; }
+    </style>
+</head>
+<body>
+
+    <main class="wrapper">
+        <section class="page" id="page1"><h1>page1</h1></section>
+        <section class="page" id="page2"><h1>page2</h1></section>
+        <section class="page" id="page3"><h1>page3</h1></section>
+        <section class="page" id="page4"><h1>page4</h1></section>
+    </main>
+
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- ScrollTrigger Plugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- 2. Lenis Library CDN -->
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+    <script>
+        // ==========================================
+        // STEP 1: Initialize Lenis
+        // ==========================================
+        const lenis = new Lenis({
+            duration: 1.2,        // Speed of smooth scroll (higher = smoother)
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Natural deceleration
+            smoothWheel: true,     // Smooth mouse wheel scrolling
+            touchMultiplier: 2     // Touchscreen responsiveness multiplier
+        });
+
+        // ==========================================
+        // STEP 2: Sync Lenis with GSAP ScrollTrigger
+        // ==========================================
+        // Update ScrollTrigger on Lenis scroll
+        lenis.on('scroll', ScrollTrigger.update);
+
+        // Synchronize GSAP's requestAnimationFrame ticker with Lenis
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        // Turn off GSAP ticker lag smoothing to prevent visual jumps
+        gsap.ticker.lagSmoothing(0);
+
+
+        // ==========================================
+        // STEP 3: Your GSAP ScrollTrigger Code
+        // ==========================================
+        gsap.registerPlugin(ScrollTrigger);
+
+        const pages = gsap.utils.toArray('.page');
+
+        // Hide pages off-screen initially
+        pages.forEach((pag, i) => {
+            if (i > 0) {
+                gsap.set(pag, { yPercent: 150, rotation: 30, x: "30vw" });
+            }
+        });
+
+        // Pinning timeline
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.wrapper',
+                start: 'top top',
+                end: `+=${pages.length * 100}%`,
+                pin: true,
+                scrub: true, // Note: Set scrub: true (or a low value like 0.5) because Lenis already handles smooth inertia!
+            }
+        });
+
+        pages.forEach((pag, i) => {
+            if (i > 0) {
+                tl.to(pag, {
+                    yPercent: 0,
+                    x: "0vw",
+                    rotation: 0,
+                    ease: "power2.out" // Gives a smooth entry curve
+                });
+            }
+        });
+    </script>
+</body>
+</html>

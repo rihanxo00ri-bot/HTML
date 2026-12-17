@@ -1,0 +1,314 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html,body{
+    height: 100%;
+    width:100%;
+    overflow-x: hidden;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #fff;
+}
+
+.netbox{
+    background-image:linear-gradient(rgba(0, 0, 0, 0.8),rgba(0, 0, 0, 0.7)),  url(images/netflix-bg.jpg);
+    
+}
+.top-nav form{
+    margin-right:15px ;
+   
+    border: 1px solid rgb(11, 11, 11);   
+}
+
+.top-nav form option{
+    background-color: #e9e0e0;
+    color: black;
+}
+.top-nav form select{
+    background-color: #0909091f;
+     padding: 5px;
+      width: 100px;
+    border: none;
+    outline: none;
+    font-weight: 500;
+    font-size: 15px;
+    color: #fff;
+    
+}
+.top-nav form i{
+    background-color: #11101034;
+}
+.top-nav form button{
+    padding: 5px;
+    background-color: hsl(0, 93%, 33%); 
+    font-size: 16px;
+    font-weight: 500;
+    border-radius: 5px;
+    color: white;
+    border: none;
+}
+
+.top-nav{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    padding: 14px;
+}
+.top-nav h1{
+    color: hsl(0, 93%, 33%);
+    text-transform: uppercase;
+    font-size: 40px;
+    font-weight: 750;
+}
+
+.hero{
+    text-align: center;
+    padding: 150px;
+    color: #fff;
+}
+
+.hero-section{
+    font-family: sans-serif;
+
+}
+
+.hero-section h1{
+    font-size: 45px;
+    font-weight: 900;
+}
+.hero-section h4{
+    margin: 15px;
+    font-weight: 300;
+}
+
+.hero-section p{
+    margin: 16px;
+    padding: 8px;
+    font-size: 18px;
+
+}
+
+.hero form{
+    padding: 12px;
+    
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+}
+
+.hero input{
+    padding: 16px;
+    font-size: 18px;
+    border-radius: 4px;
+    border: 1px soild black;
+    background-color: #3f3c3c61;
+    color: hsla(0, 0%, 100%, 0.685);
+
+}
+
+.hero button{
+    padding: 14px;
+    color: #fff;
+    background-color: rgb(186, 16, 16);
+    text-transform: capitalize;
+    font-weight: bold;
+    font-size: 20px;
+    border-radius: 4px;
+}
+
+.hero button i{
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.banner{
+    text-transform:capitalize ;
+    color: #fff;
+    font-weight: 100;
+    
+    margin: 30px 0 0 30px;
+}
+
+.movie-box{
+    overflow-y: hidden;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin: 90px;
+         
+}
+.movie{
+    width: 160px;
+    height: 220px;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    display: inline-block;
+    margin:  0px 25px ;
+    background-position: center;
+    background-size: cover;
+    border-radius: 10px;
+
+}
+.movie img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* This makes the image scale perfectly without stretching */
+}
+
+.cards{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 15px;
+
+}
+
+.card{
+    margin: 16px;
+   border-radius: 10px;
+ background-image: linear-gradient( rgba(4, 4, 88, 0.555),rgba(88, 50, 183, 0.697),  rgba(233, 111, 131, 0.374));
+ height: 180px;
+ 
+}
+
+.card h3{
+    padding: 16px;
+    font-size: 25px;
+    font-weight: 700;
+    font-family: sans-serif ;
+}
+
+.card p{
+    color: #ccc;
+    font-family: sans-serif;
+    padding-left: 16px;
+}
+
+.card-hero{
+    font-size: 20px;
+    font-family: sans-serif;
+    margin-left: 12px;
+    font-weight: 600;
+}
+
+.faq{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 16px;
+}
+
+.faq details{
+    font-family: sans-serif;
+    padding: 24px;
+    font-size: 18px;
+    background-color: #3f3c3c;
+    font-weight: 300;
+    border-radius: 10px;
+}
+
+.faq-answer{
+    padding-top:15px ;
+    font-family: sans-serif;
+    font-weight: 400;
+
+}
+.inner-p{
+    padding-top: 12px;
+}
+.faq-banner{
+    margin-left: 16px;
+    font-family: sans-serif;
+}
+.bottom-banner{
+    text-align: center;
+    margin: 4cap 0 0 ;
+    font-size: 18px;
+    font-weight: 200;
+}
+.down-email  form{
+   display: flex;
+    
+     align-items: center;
+     margin: 0 60px ;  
+}
+.down-email input{
+    padding: 14px;
+    margin: 12px;
+    flex-grow: 1;
+    background-color: #161414;
+    color: #585656;
+    font-weight: 500;
+    font-size: 16px;
+    border-radius: 6px;
+}
+
+.down-email button{
+    padding: 14px;
+    margin-right: 12px;
+    text-transform: capitalize;
+    font-size: 16px;
+    font-weight: 700;
+    background-color:  rgb(186, 16, 16);
+    color: white;
+    border-radius: 6px;
+}
+
+.footer-content{
+    margin: 60px 60px;
+}
+
+.footer-banner{
+    margin-bottom: 20px;
+    color: #a9a4a4;
+}
+
+.footer-content nav ul{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    
+    gap: 12px;
+    list-style: none;
+    cursor: pointer;    
+}
+
+
+.footer-content li a{
+    color: #a59c9c;
+    font-family: sans-serif;
+    font-size: 16px;
+}
+
+.footer-content form{
+    margin-top: 30px;
+    background-color: #110808;
+    width: 100px;
+    
+
+}
+.footer-content form i{
+    color: white ;
+    
+}
+.footer-content form select{
+    padding: 5px;
+    border: none;
+    outline: none;
+    font-weight: 500;
+    font-size: 15px;
+    background-color: #110808;
+    color: #fff;
+}
+
+.footer-content h4{
+    margin-top: 30px;
+    font-weight: 100;
+    color: #9c9898;
+}
+
+.footer-content p{
+    margin-top: 30px;
+    color: #a19e9e;
+}

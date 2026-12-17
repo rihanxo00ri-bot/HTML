@@ -1,0 +1,1425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agatho — Beyond Imagination</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #080611;
+  --surface: #100d1d;
+  --purple: #5B21B6;
+  --violet: #8B5CF6;
+  --lavender: #8A9CF0;
+  --cyan: #9BE3F6;
+  --ice: #E6FAFF;
+  --muted: #9993aa;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: white;
+  font-family: 'Manrope', sans-serif;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: var(--violet);
+  color: white;
+}
+
+/* =========================
+   GLOBAL BACKGROUND
+========================= */
+
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 40%, #17102c 0%, transparent 55%),
+    #080611;
+}
+
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.glow {
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: .17;
+  animation: glowDrift 18s ease-in-out infinite alternate;
+}
+
+.glow-a {
+  background: #6825bc;
+  top: -350px;
+  left: -250px;
+}
+
+.glow-b {
+  background: #087eaa;
+  right: -350px;
+  top: 15%;
+  animation-delay: -6s;
+}
+
+.glow-c {
+  background: #5030b8;
+  bottom: -400px;
+  left: 30%;
+  animation-delay: -10s;
+}
+
+@keyframes glowDrift {
+  to {
+    transform: translate(120px, 100px) scale(1.3);
+  }
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  opacity: .09;
+  background-image:
+    linear-gradient(rgba(155,227,246,.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155,227,246,.2) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: linear-gradient(to bottom, transparent, black 25%, black 70%, transparent);
+}
+
+/* =========================
+   PARTICLES
+========================= */
+
+.particles {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 12px var(--cyan);
+  opacity: 0;
+  animation: particleFloat var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  left: var(--x);
+  top: 110%;
+}
+
+@keyframes particleFloat {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  15%, 80% {
+    opacity: .7;
+  }
+  100% {
+    transform: translateY(-120vh) translateX(var(--drift));
+    opacity: 0;
+  }
+}
+
+/* =========================
+   NAVIGATION
+========================= */
+
+.nav-wrap {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 20;
+  padding: 24px 6%;
+}
+
+.navbar {
+  max-width: 1450px;
+  margin: auto;
+  height: 66px;
+  padding: 0 22px;
+  border: 1px solid rgba(230,250,255,.09);
+  border-radius: 16px;
+  background: rgba(15,11,29,.6);
+  backdrop-filter: blur(22px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+
+.brand-symbol {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--ice),
+    var(--cyan),
+    var(--violet),
+    var(--purple),
+    var(--ice)
+  );
+  box-shadow: 0 0 22px rgba(139,92,246,.5);
+  position: relative;
+}
+
+.brand-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #100b1e;
+}
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+  align-items: center;
+}
+
+.nav-links a {
+  font-size: 11px;
+  color: #b9b4c5;
+  transition: color .3s;
+}
+
+.nav-links a:hover {
+  color: var(--ice);
+}
+
+.nav-cta {
+  border: 1px solid rgba(155,227,246,.3);
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: var(--ice) !important;
+  background: rgba(139,92,246,.1);
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+  min-height: 900px;
+  height: 100svh;
+  max-height: 1150px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-inner {
+  width: 88%;
+  max-width: 1400px;
+  margin: 70px auto 0;
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+/* LEFT SIDE */
+
+.hero-copy {
+  position: relative;
+  z-index: 5;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 35px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 30px;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.hero h1 {
+  font-size: clamp(60px, 7.5vw, 112px);
+  font-weight: 600;
+  line-height: .97;
+  letter-spacing: -.085em;
+}
+
+.hero h1 .line-two {
+  display: block;
+  background: linear-gradient(
+    100deg,
+    #E6FAFF 0%,
+    #9BE3F6 35%,
+    #8A9CF0 65%,
+    #8B5CF6 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-bottom: 12px;
+}
+
+.hero-description {
+  color: var(--muted);
+  max-width: 440px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.95;
+  margin-top: 30px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 38px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 25px;
+  padding: 7px 8px 7px 23px;
+  border-radius: 50px;
+  background: linear-gradient(110deg, #5B21B6, #8B5CF6);
+  border: 1px solid rgba(230,250,255,.35);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  transition: .35s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 45px rgba(139,92,246,.35);
+}
+
+.btn-arrow {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ice);
+  color: #240747;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.text-link {
+  font-size: 11px;
+  color: #aaa5b8;
+  transition: .3s;
+}
+
+.text-link:hover {
+  color: var(--ice);
+}
+
+/* =========================
+   MATHEMATICAL ARTWORK
+========================= */
+
+.art-stage {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  aspect-ratio: 1;
+  margin: auto;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+
+.art-glow {
+  position: absolute;
+  inset: 15%;
+  background: conic-gradient(
+    from 90deg,
+    rgba(91,33,182,.3),
+    rgba(155,227,246,.3),
+    rgba(139,92,246,.3),
+    rgba(91,33,182,.3)
+  );
+  filter: blur(100px);
+  border-radius: 50%;
+}
+
+.artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform .15s ease-out;
+  filter: drop-shadow(0 0 30px rgba(139,92,246,.18));
+}
+
+.art-orbit {
+  transform-origin: 400px 400px;
+  animation: orbitRotate 35s linear infinite;
+}
+
+.art-orbit.reverse {
+  animation-direction: reverse;
+  animation-duration: 48s;
+}
+
+@keyframes orbitRotate {
+  to { transform: rotate(360deg); }
+}
+
+.art-main {
+  transform-origin: 400px 400px;
+  animation: sculptureFloat 8s ease-in-out infinite;
+}
+
+@keyframes sculptureFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-13px) rotate(2deg); }
+}
+
+/* SMALL FLOATING DECORATIONS */
+
+.floating-ring {
+  position: absolute;
+  width: 75px;
+  height: 75px;
+  border: 1px solid rgba(155,227,246,.45);
+  border-radius: 50%;
+  box-shadow: inset 0 0 20px rgba(139,92,246,.2);
+  animation: floatRing 7s ease-in-out infinite;
+}
+
+.ring-a {
+  top: 12%;
+  right: 4%;
+}
+
+.ring-b {
+  bottom: 13%;
+  left: 5%;
+  width: 45px;
+  height: 45px;
+  animation-delay: -3s;
+}
+
+@keyframes floatRing {
+  50% { transform: translateY(-30px) rotate(180deg); }
+}
+
+/* =========================
+   HERO BOTTOM
+========================= */
+
+.hero-bottom {
+  position: absolute;
+  bottom: 32px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #817b91;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  letter-spacing: .17em;
+  z-index: 5;
+}
+
+.scroll-indicator {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.scroll-line {
+  height: 1px;
+  width: 55px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
+  animation: linePulse 2s ease-in-out infinite;
+}
+
+@keyframes linePulse {
+  50% { width: 90px; }
+}
+
+/* =========================
+   WAVE SECTION TRANSITION
+========================= */
+
+.wave-section {
+  height: 170px;
+  position: relative;
+  margin-top: -80px;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.wave-section svg {
+  width: 200%;
+  height: 100%;
+  animation: waveSlide 20s linear infinite;
+}
+
+@keyframes waveSlide {
+  to { transform: translateX(-50%); }
+}
+
+/* =========================
+   INTRO SECTION
+========================= */
+
+.intro {
+  padding: 120px 8% 140px;
+  position: relative;
+  overflow: hidden;
+}
+
+.section-label {
+  color: var(--cyan);
+  font-size: 10px;
+  letter-spacing: .28em;
+  margin-bottom: 30px;
+}
+
+.intro-layout {
+  max-width: 1350px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 80px;
+  align-items: end;
+}
+
+.intro h2 {
+  font-size: clamp(48px, 7vw, 92px);
+  line-height: .98;
+  letter-spacing: -.075em;
+  font-weight: 600;
+}
+
+.intro h2 span {
+  display: block;
+  background: linear-gradient(90deg, var(--ice), var(--lavender), var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.intro-text {
+  max-width: 390px;
+  color: var(--muted);
+  font: 14px/2 'DM Sans', sans-serif;
+  padding-bottom: 10px;
+}
+
+/* =========================
+   PROJECTS
+========================= */
+
+.projects {
+  padding: 40px 8% 150px;
+  position: relative;
+}
+
+.project-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 45px;
+}
+
+.project-heading h2 {
+  font-size: clamp(35px, 5vw, 58px);
+  letter-spacing: -.06em;
+}
+
+.project-heading p {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.project-grid {
+  max-width: 1400px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 24px;
+}
+
+.project-card {
+  position: relative;
+  min-height: 480px;
+  border: 1px solid rgba(155,227,246,.13);
+  border-radius: 15px;
+  background: #100c20;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform .5s, border-color .5s;
+}
+
+.project-card:hover {
+  transform: translateY(-9px);
+  border-color: rgba(155,227,246,.45);
+}
+
+.project-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(139,92,246,.3), transparent 60%),
+    linear-gradient(140deg, #1c1034, #091c2d);
+}
+
+.project-visual svg {
+  position: absolute;
+  width: 75%;
+  height: 75%;
+  top: 8%;
+  left: 12.5%;
+  transition: transform .8s;
+}
+
+.project-card:hover .project-visual svg {
+  transform: scale(1.12) rotate(7deg);
+}
+
+.project-card:nth-child(2) .project-visual {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(155,227,246,.2), transparent 60%),
+    linear-gradient(140deg, #101d35, #190e2c);
+}
+
+.project-meta {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 27px;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.project-meta h3 {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.project-meta p {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 8px;
+}
+
+.project-number {
+  font-size: 12px;
+  color: var(--cyan);
+}
+
+/* =========================
+   CONTACT
+========================= */
+
+.contact {
+  position: relative;
+  padding: 130px 8%;
+  overflow: hidden;
+  text-align: center;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(91,33,182,.12),
+    rgba(20,12,43,.35)
+  );
+}
+
+.contact h2 {
+  font-size: clamp(55px, 9vw, 115px);
+  letter-spacing: -.085em;
+  line-height: .95;
+  font-weight: 600;
+}
+
+.contact h2 span {
+  display: block;
+  background: linear-gradient(90deg, var(--ice), var(--cyan), var(--violet));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.contact p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 30px auto;
+  font-family: 'DM Sans', sans-serif;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+  padding: 35px 8%;
+  border-top: 1px solid rgba(155,227,246,.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #888296;
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+
+.footer-brand {
+  color: var(--ice);
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+/* =========================
+   REVEAL ANIMATION
+========================= */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(45px);
+  transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width: 900px) {
+  .hero {
+    height: auto;
+    min-height: 1000px;
+    max-height: none;
+  }
+
+  .hero-inner {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding-top: 130px;
+    gap: 0;
+  }
+
+  .hero-copy {
+    order: 2;
+  }
+
+  .art-stage {
+    order: 1;
+    width: min(550px, 95vw);
+    margin: -20px auto -35px;
+  }
+
+  .eyebrow {
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .hero-description {
+    margin: 20px auto;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(58px, 11vw, 90px);
+  }
+
+  .intro-layout {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .project-card {
+    min-height: 380px;
+  }
+}
+
+@media(max-width: 600px) {
+  .nav-wrap {
+    padding: 14px 4%;
+  }
+
+  .navbar {
+    height: 58px;
+    padding: 0 14px;
+  }
+
+  .brand {
+    font-size: 11px;
+  }
+
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links a:not(.nav-cta) {
+    display: none;
+  }
+
+  .nav-cta {
+    font-size: 9px !important;
+    padding: 10px 12px;
+  }
+
+  .hero {
+    min-height: 850px;
+  }
+
+  .hero-inner {
+    width: 92%;
+    padding-top: 100px;
+  }
+
+  .art-stage {
+    width: 108vw;
+    margin: -5px auto -30px;
+  }
+
+  .hero h1 {
+    font-size: clamp(55px, 14vw, 78px);
+  }
+
+  .hero-description {
+    font-size: 12px;
+    max-width: 330px;
+  }
+
+  .hero-actions {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .hero-bottom {
+    font-size: 8px;
+    bottom: 20px;
+  }
+
+  .hero-bottom > span:last-child {
+    display: none;
+  }
+
+  .intro {
+    padding: 90px 7%;
+  }
+
+  .intro h2 {
+    font-size: 55px;
+  }
+
+  .projects {
+    padding: 30px 7% 90px;
+  }
+
+  .project-heading {
+    align-items: start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card {
+    min-height: 340px;
+  }
+
+  .contact {
+    padding: 100px 7%;
+  }
+
+  footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- GLOBAL BACKGROUND -->
+
+<div class="background">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="glow glow-c"></div>
+  <div class="grid"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<!-- NAVIGATION -->
+
+<header class="nav-wrap">
+  <nav class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-symbol"></span>
+      STUDIO AGATHO
+    </a>
+
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact" class="nav-cta">Let's Talk ↗</a>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+
+<section class="hero" id="home">
+
+  <div class="hero-inner">
+
+    <div class="hero-copy reveal">
+      <div class="eyebrow">Independent creative universe</div>
+
+      <h1>
+        Beyond<br>
+        <span class="line-two">Imagination.</span>
+      </h1>
+
+      <p class="hero-description">
+        We explore the unknown intersection of art,
+        mathematics and technology. Turning abstract
+        ideas into extraordinary digital experiences.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#projects" class="primary-btn">
+          EXPLORE THE UNIVERSE
+          <span class="btn-arrow">↗</span>
+        </a>
+
+        <a href="#about" class="text-link">
+          Discover our vision →
+        </a>
+      </div>
+    </div>
+
+    <!-- ABSTRACT MATHEMATICAL SCULPTURE -->
+
+    <div class="art-stage" id="artStage">
+
+      <div class="art-glow"></div>
+
+      <div class="floating-ring ring-a"></div>
+      <div class="floating-ring ring-b"></div>
+
+      <svg class="artwork" id="artwork"
+        viewBox="0 0 800 800"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+
+          <linearGradient id="purpleFlow" x1="100" y1="100" x2="700" y2="700" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#E6FAFF"/>
+            <stop offset=".35" stop-color="#9BE3F6"/>
+            <stop offset=".7" stop-color="#8A9CF0"/>
+            <stop offset="1" stop-color="#5B21B6"/>
+          </linearGradient>
+
+          <linearGradient id="cyanFlow" x1="700" y1="100" x2="100" y2="700" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#9BE3F6"/>
+            <stop offset=".35" stop-color="#8A9CF0"/>
+            <stop offset=".7" stop-color="#8B5CF6"/>
+            <stop offset="1" stop-color="#240747"/>
+          </linearGradient>
+
+          <radialGradient id="singularity" cx="35%" cy="30%" r="75%">
+            <stop stop-color="#E6FAFF"/>
+            <stop offset=".3" stop-color="#9BE3F6"/>
+            <stop offset=".65" stop-color="#8B5CF6"/>
+            <stop offset="1" stop-color="#240747"/>
+          </radialGradient>
+
+          <filter id="artGlow">
+            <feGaussianBlur stdDeviation="12"/>
+          </filter>
+
+        </defs>
+
+        <!-- ORBITAL STRUCTURE -->
+
+        <g class="art-orbit">
+          <ellipse cx="400" cy="400" rx="320" ry="120"
+            transform="rotate(35 400 400)"
+            stroke="url(#cyanFlow)" stroke-width="3"/>
+
+          <ellipse cx="400" cy="400" rx="320" ry="120"
+            transform="rotate(-35 400 400)"
+            stroke="url(#purpleFlow)" stroke-width="3"/>
+
+          <ellipse cx="400" cy="400" rx="250" ry="90"
+            transform="rotate(90 400 400)"
+            stroke="url(#cyanFlow)" stroke-width="2"/>
+
+          <circle cx="400" cy="400" r="290"
+            stroke="url(#purpleFlow)" stroke-dasharray="3 14"
+            stroke-width="2"/>
+        </g>
+
+        <!-- MATHEMATICAL FLOW -->
+
+        <g class="art-main">
+
+          <path d="
+            M400 100
+            C555 85 680 210 650 345
+            C630 440 520 460 445 385
+            C370 310 270 290 205 370
+            C125 465 200 640 355 680
+            C495 715 650 620 645 485
+            C640 385 545 300 450 320
+            C350 340 300 465 380 530
+            C445 585 555 530 530 450"
+            stroke="url(#purpleFlow)" stroke-width="29"
+            stroke-linecap="round"/>
+
+          <path d="
+            M400 100
+            C245 85 120 210 150 345
+            C170 440 280 460 355 385
+            C430 310 530 290 595 370
+            C675 465 600 640 445 680
+            C305 715 150 620 155 485
+            C160 385 255 300 350 320
+            C450 340 500 465 420 530"
+            stroke="url(#cyanFlow)" stroke-width="29"
+            stroke-linecap="round"/>
+
+          <!-- CENTRAL DIMENSIONAL FORM -->
+
+          <path d="
+            M400 220
+            C490 275 580 360 520 450
+            C465 535 335 535 280 450
+            C220 360 310 275 400 220Z"
+            fill="url(#purpleFlow)" opacity=".88"/>
+
+          <path d="
+            M400 220
+            C310 275 220 360 280 450
+            C335 535 465 535 520 450
+            C580 360 490 275 400 220Z"
+            stroke="url(#cyanFlow)" stroke-width="10"/>
+
+          <path d="
+            M250 400
+            C250 270 550 270 550 400
+            C550 530 250 530 250 400Z"
+            stroke="#E6FAFF" stroke-opacity=".6"
+            stroke-width="5"/>
+
+          <!-- CORE -->
+
+          <circle cx="400" cy="400" r="95"
+            fill="#8B5CF6" opacity=".2"
+            filter="url(#artGlow)"/>
+
+          <circle cx="400" cy="400" r="57"
+            fill="url(#singularity)"/>
+
+          <circle cx="400" cy="400" r="24"
+            fill="#E6FAFF"/>
+
+          <circle cx="400" cy="400" r="11"
+            fill="#8B5CF6"/>
+
+        </g>
+
+        <!-- ORBITAL NODES -->
+
+        <g fill="#E6FAFF">
+          <circle cx="400" cy="100" r="9"/>
+          <circle cx="650" cy="345" r="8"/>
+          <circle cx="150" cy="345" r="8"/>
+          <circle cx="355" cy="680" r="9"/>
+          <circle cx="445" cy="680" r="9"/>
+        </g>
+
+        <g stroke="#9BE3F6" stroke-width="2">
+          <path d="M400 70V40"/>
+          <path d="M690 345H720"/>
+          <path d="M110 345H80"/>
+          <path d="M355 710V740"/>
+        </g>
+
+      </svg>
+    </div>
+
+  </div>
+
+  <div class="hero-bottom">
+    <span>CREATIVITY × TECHNOLOGY × MATHEMATICS</span>
+    <div class="scroll-indicator">
+      SCROLL TO EXPLORE
+      <span class="scroll-line"></span>
+    </div>
+    <span>EST. 2026 — CREATIVE STUDIO</span>
+  </div>
+
+</section>
+
+<!-- WAVES -->
+
+<div class="wave-section">
+  <svg viewBox="0 0 1600 170" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+        <stop stop-color="#5B21B6" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#9BE3F6"/>
+        <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <path d="M0 90 Q200 0 400 90 T800 90 T1200 90 T1600 90"
+      stroke="url(#wave)" stroke-width="2" fill="none"/>
+
+    <path d="M0 110 Q200 20 400 110 T800 110 T1200 110 T1600 110"
+      stroke="url(#wave)" stroke-width="1.5" fill="none"/>
+
+    <path d="M0 130 Q200 40 400 130 T800 130 T1200 130 T1600 130"
+      stroke="url(#wave)" stroke-width="1" fill="none"/>
+
+    <path d="M0 90 Q200 0 400 90 T800 90 T1200 90 T1600 90"
+      transform="translate(1600 0)"
+      stroke="url(#wave)" stroke-width="2" fill="none"/>
+
+    <path d="M0 110 Q200 20 400 110 T800 110 T1200 110 T1600 110"
+      transform="translate(1600 0)"
+      stroke="url(#wave)" stroke-width="1.5" fill="none"/>
+  </svg>
+</div>
+
+<!-- ABOUT -->
+
+<section class="intro" id="about">
+
+  <div class="intro-layout">
+
+    <div class="reveal">
+      <div class="section-label">01 / OUR PHILOSOPHY</div>
+
+      <h2>
+        We create<br>
+        beyond the
+        <span>ordinary.</span>
+      </h2>
+    </div>
+
+    <div class="intro-text reveal">
+      Design is more than visual appearance.
+      It is a way of thinking, exploring and
+      discovering possibilities that have not
+      yet been imagined.
+
+      <br><br>
+
+      We combine unconventional ideas,
+      technology and visual experimentation
+      to create experiences that feel alive.
+    </div>
+
+  </div>
+
+</section>
+
+<!-- PROJECTS -->
+
+<section class="projects" id="projects">
+
+  <div class="project-heading reveal">
+    <div>
+      <div class="section-label">02 / EXPERIMENTAL WORK</div>
+      <h2>Selected explorations.</h2>
+    </div>
+
+    <p>Ideas transformed into experiences ↗</p>
+  </div>
+
+  <div class="project-grid">
+
+    <article class="project-card reveal">
+
+      <div class="project-visual">
+        <svg viewBox="0 0 400 400" fill="none">
+          <defs>
+            <linearGradient id="projectOne" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#E6FAFF"/>
+              <stop offset=".5" stop-color="#8A9CF0"/>
+              <stop offset="1" stop-color="#5B21B6"/>
+            </linearGradient>
+          </defs>
+
+          <g transform="translate(200 200)">
+            <circle r="120" stroke="url(#projectOne)" stroke-width="2"/>
+            <circle r="90" stroke="#9BE3F6" stroke-width="4"/>
+            <circle r="60" stroke="#8B5CF6" stroke-width="5"/>
+            <ellipse rx="145" ry="55" stroke="url(#projectOne)" stroke-width="7"/>
+            <ellipse rx="145" ry="55" transform="rotate(60)" stroke="#9BE3F6" stroke-width="5"/>
+            <ellipse rx="145" ry="55" transform="rotate(-60)" stroke="#8B5CF6" stroke-width="5"/>
+            <circle r="16" fill="#E6FAFF"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="project-meta">
+        <div>
+          <h3>Digital Dimensions</h3>
+          <p>Visual systems / Abstract geometry</p>
+        </div>
+        <span class="project-number">01 / 03 ↗</span>
+      </div>
+
+    </article>
+
+    <article class="project-card reveal">
+
+      <div class="project-visual">
+        <svg viewBox="0 0 400 400" fill="none">
+          <defs>
+            <linearGradient id="projectTwo" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#E6FAFF"/>
+              <stop offset=".5" stop-color="#9BE3F6"/>
+              <stop offset="1" stop-color="#8B5CF6"/>
+            </linearGradient>
+          </defs>
+
+          <g transform="translate(200 200)" stroke="url(#projectTwo)">
+            <path d="M0 -160 L130 0 L0 160 L-130 0Z" stroke-width="3"/>
+            <path d="M0 -120 L100 0 L0 120 L-100 0Z" stroke-width="5"/>
+            <path d="M0 -80 L65 0 L0 80 L-65 0Z" stroke-width="7"/>
+            <path d="M-130 0H130 M0 -160V160" stroke-width="2"/>
+            <circle r="20" fill="#E6FAFF" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="project-meta">
+        <div>
+          <h3>Spatial Experiments</h3>
+          <p>Mathematics / Generative art</p>
+        </div>
+        <span class="project-number">02 / 03 ↗</span>
+      </div>
+
+    </article>
+
+  </div>
+
+</section>
+
+<!-- CONTACT -->
+
+<section class="contact" id="contact">
+
+  <div class="section-label reveal">03 / THE NEXT CHAPTER</div>
+
+  <h2 class="reveal">
+    Think beyond.
+    <span>Create beyond.</span>
+  </h2>
+
+  <p class="reveal">
+    Have an idea that challenges the ordinary?
+    Let's create something extraordinary.
+  </p>
+
+  <a href="mailto:hello@example.com" class="primary-btn reveal">
+    START A CONVERSATION
+    <span class="btn-arrow">↗</span>
+  </a>
+
+</section>
+
+<footer>
+  <span class="footer-brand">STUDIO AGATHO</span>
+  <span>© 2026 — ALL RIGHTS RESERVED</span>
+  <span>MADE BEYOND LIMITS.</span>
+</footer>
+
+<script>
+
+/* =========================
+   PARTICLE GENERATOR
+========================= */
+
+const particleContainer = document.getElementById('particles');
+
+for (let i = 0; i < 35; i++) {
+  const particle = document.createElement('span');
+
+  particle.className = 'particle';
+
+  particle.style.setProperty('--x', Math.random() * 100 + '%');
+  particle.style.setProperty('--duration', (12 + Math.random() * 20) + 's');
+  particle.style.setProperty('--delay', (-Math.random() * 25) + 's');
+  particle.style.setProperty('--drift', (Math.random() * 150 - 75) + 'px');
+
+  particleContainer.appendChild(particle);
+}
+
+/* =========================
+   SCROLL REVEAL
+========================= */
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {
+  threshold: 0.15
+});
+
+document.querySelectorAll('.reveal').forEach(element => {
+  observer.observe(element);
+});
+
+/* =========================
+   MOUSE RESPONSIVE SCULPTURE
+========================= */
+
+const stage = document.getElementById('artStage');
+const artwork = document.getElementById('artwork');
+
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+
+  stage.addEventListener('pointermove', (event) => {
+
+    const rect = stage.getBoundingClientRect();
+
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+
+    const rotateY = (x - 0.5) * 13;
+    const rotateX = (0.5 - y) * 13;
+
+    artwork.style.transform =
+      `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.025)`;
+
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    artwork.style.transform =
+      'rotateX(0deg) rotateY(0deg) scale(1)';
+  });
+
+}
+
+/* =========================
+   NAVIGATION SCROLL
+========================= */
+
+const navbar = document.querySelector('.navbar');
+
+window.addEventListener('scroll', () => {
+
+  if (window.scrollY > 50) {
+    navbar.style.background = 'rgba(12,8,24,.88)';
+    navbar.style.borderColor = 'rgba(155,227,246,.2)';
+  } else {
+    navbar.style.background = 'rgba(15,11,29,.6)';
+    navbar.style.borderColor = 'rgba(230,250,255,.09)';
+  }
+
+}, { passive: true });
+
+</script>
+
+</body>
+</html>

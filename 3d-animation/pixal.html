@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGL Fullscreen Pixelation Hover</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+        #webgl-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- Shader Programs ---
+        const vertexShader = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                // Standard projection for a flat 2D plane
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+
+        const fragmentShader = `
+            uniform sampler2D uTexture;
+            uniform vec2 uResolution;
+            uniform vec2 uImageResolution;
+            uniform vec2 uMouse;
+            uniform float uHover;
+
+            varying vec2 vUv;
+
+            void main() {
+                // 1. Aspect Ratio Correction (Simulating background-size: cover)
+                vec2 ratio = vec2(
+                    min((uResolution.x / uResolution.y) / (uImageResolution.x / uImageResolution.y), 1.0),
+                    min((uResolution.y / uResolution.x) / (uImageResolution.y / uImageResolution.x), 1.0)
+                );
+                vec2 baseUv = vec2(
+                    vUv.x * ratio.x + (1.0 - ratio.x) * 0.5,
+                    vUv.y * ratio.y + (1.0 - ratio.y) * 0.5
+                );
+
+                // 2. Distance Calculation (Aspect-corrected so the interaction area is perfectly circular)
+                vec2 screenAspect = vec2(uResolution.x / uResolution.y, 1.0);
+                float dist = distance(baseUv * screenAspect, uMouse * screenAspect);
+
+                // 3. Radius & Falloff Masking
+                float radius = 0.25; // How large the distortion field is
+                // smoothstep creates a smooth gradient mask: 0.0 outside radius, 1.0 at the center
+                float falloff = smoothstep(radius, radius * 0.4, dist) * uHover;
+
+                // 4. Pixelation Logic
+                float pixelSize = 40.0; // Base number of pixels
+                // Keep the generated grid squares perfectly square by scaling with aspect ratio
+                vec2 grid = vec2(pixelSize * screenAspect.x, pixelSize * screenAspect.y); 
+                
+                vec2 pixelatedUv = floor(baseUv * grid) / grid;
+                // Center the texture sample within the newly formed pixel block
+                vec2 blockCenterUv = pixelatedUv + 0.5 / grid; 
+
+                // 5. Deformation / Stretching Logic
+                // Direction vector from the mouse to the pixel block
+                vec2 dir = normalize(blockCenterUv - uMouse);
+                float stretchStrength = 0.08;
+                
+                // Push the UVs away from the mouse, scaled by our falloff mask
+                vec2 distortedUv = blockCenterUv + (dir * stretchStrength * falloff);
+
+                // 6. Texture Sampling & Blending
+                vec4 sharpColor = texture2D(uTexture, baseUv);
+                vec4 distortedColor = texture2D(uTexture, distortedUv);
+
+                // Mix the beautifully sharp image with the pixelated/distorted one based on the falloff mask
+                gl_FragColor = mix(sharpColor, distortedColor, falloff);
+            }
+        `;
+
+        // --- Core Setup ---
+        const container = document.getElementById('webgl-container');
+        
+        const scene = new THREE.Scene();
+        // Orthographic camera is perfect for 2D full-screen shaders
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // --- Uniforms & Material ---
+        const uniforms = {
+            uTexture: { value: null },
+            uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+            // Hardcode to the expected aspect ratio of the image we are loading
+            uImageResolution: { value: new THREE.Vector2(2560, 1440) }, 
+            uMouse: { value: new THREE.Vector2(0.5, 0.5) }, // Start in center
+            uHover: { value: 0.0 }
+        };
+
+        const textureLoader = new THREE.TextureLoader();
+        // High-res, detailed image so the contrast between sharp and pixelated is highly visible
+        textureLoader.load('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9GMdg957NkrgM_IAFf2hfSC0nuR3p4Uc1Txxck_q07g&s=10', (texture) => {
+            texture.generateMipmaps = false;
+            texture.minFilter = THREE.LinearFilter;
+            uniforms.uTexture.value = texture;
+            // Update actual image resolution just in case
+            uniforms.uImageResolution.value.set(texture.image.width, texture.image.height);
+        });
+
+        const material = new THREE.ShaderMaterial({
+            vertexShader,
+            fragmentShader,
+            uniforms
+        });
+
+        // A single plane filling the orthographic view
+        const geometry = new THREE.PlaneGeometry(2, 2);
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        // --- Resizing Logic ---
+        function resize() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            renderer.setSize(width, height);
+            uniforms.uResolution.value.set(width, height);
+        }
+        window.addEventListener('resize', resize);
+        resize(); // Initial call
+
+        // --- Interaction Logic ---
+        const targetMouse = new THREE.Vector2(0.5, 0.5);
+        let targetHover = 0.0;
+
+        window.addEventListener('mousemove', (e) => {
+            // Normalize coordinates: 0.0 to 1.0
+            targetMouse.x = e.clientX / window.innerWidth;
+            // Invert Y for WebGL coordinates (0.0 is bottom, 1.0 is top)
+            targetMouse.y = 1.0 - (e.clientY / window.innerHeight);
+            targetHover = 1.0;
+        });
+
+        window.addEventListener('mouseout', () => {
+            targetHover = 0.0;
+        });
+
+        // --- Animation Loop ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Interpolate (Lerp) for buttery smooth cursor tracking and hover transitions
+            uniforms.uMouse.value.x += (targetMouse.x - uniforms.uMouse.value.x) * 0.12;
+            uniforms.uMouse.value.y += (targetMouse.y - uniforms.uMouse.value.y) * 0.12;
+            uniforms.uHover.value += (targetHover - uniforms.uHover.value) * 0.1;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>

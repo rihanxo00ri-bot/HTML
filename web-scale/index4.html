@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cinematic Web</title>
+    <style>
+      * {
+        padding: 0%;
+        margin: 0%;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100dvh;
+        width: 100%;
+      }
+
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Navigation Bar Styles */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2.5rem;
+  box-sizing: border-box;
+  z-index: 1000;
+  /* Glassmorphism Effect */
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Logo */
+.nav-logo a {
+  font-family: sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+  color: #ffffff;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+/* Nav Links Container */
+.nav-links {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+/* Individual Links */
+.nav-links a {
+  font-family: sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+/* Hover & Active States */
+.nav-links a:hover,
+.nav-links a.active {
+  color: #ffffff;
+}
+
+/* Underline Animation */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background-color: #ffffff;
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* Action Button */
+.btn-cta {
+  font-family: sans-serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #000000;
+  background-color: #ffffff;
+  padding: 0.6rem 1.4rem;
+  border-radius: 20px;
+  font-weight: 600;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-cta:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-1px);
+}
+
+/* Responsive adjustment for small screens */
+@media (max-width: 600px) {
+  .navbar {
+    padding: 1rem 1.25rem;
+  }
+  .nav-links {
+    gap: 1rem;
+  }
+  .nav-links a {
+    font-size: 0.8rem;
+  }
+  .btn-cta {
+    display: none; /* Hide button on very narrow viewports if needed */
+  }
+}
+      .pin-container {
+        height: 100dvh;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-banner {
+        position: absolute;
+        z-index: 10;
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .hero-banner h1 {
+        color: rgba(255, 245, 238, 0.712);
+        font-size: clamp(3vw, 4rem, 150px);
+        scale: 2;
+        font-family: haettenschweiler;
+        letter-spacing: 7px;
+        text-shadow: 
+    1px 1px 0px #cccccc,
+    2px 2px 0px #bbbbbb,
+    3px 3px 0px #aaaaaa,
+    4px 4px 0px #999999,
+    5px 5px 0px #888888,
+    6px 6px 15px rgba(247, 233, 233, 0.6); /* Soft floor shadow */
+
+      }
+      .hero-banner p {
+        color: seashell;
+        font-size: 30px;
+        letter-spacing: 12px;
+        line-height: 3;
+        text-transform: capitalize;
+      }
+
+      .hero-ctx {
+        position: absolute;
+        z-index: 10;
+        width: 100%;
+        height: 100dvh;
+        display: flex;
+
+        align-items: flex-end;
+
+        p {
+          font-size: 1.5rem;
+          text-align: center;
+          padding: 25px;
+          color: rgb(0, 0, 0);
+          font-family: monospace;
+          width: 220px;
+          background-color: #ffffff98;
+          margin: 12px;
+          border-radius: 1.5rem;
+        }
+      }
+
+      .hero-media {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100dvh;
+        z-index: 5; /* Sits above grid, but below banner text */
+        overflow: hidden;
+      }
+      .hero-media video {
+        width: 100%;
+        height: 100dvh;
+        object-fit: cover;
+      }
+
+      .grid-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        width: 100%;
+        height: 100dvh;
+        position: relative;
+        gap: 12px;
+      }
+
+      .grid-card {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        background: seashell;
+        border: 1px solid rgb(233, 219, 219);
+      }
+
+      .grid-card img,
+      .grid-card video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .grid-card.hero-slot {
+        background: transparent;
+        border: none;
+      }
+
+      /* Base Section Layout */
+.overview-section {
+  background-color: #ffffff;
+  color: #0f172a;
+  padding: 8rem 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.overview-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5rem;
+}
+
+/* Header & Stats Layout */
+.overview-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+.section-tag {
+  font-family: monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  color: #64748b;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.header-main h2 {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #0f172a;
+}
+
+.header-desc p {
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: #475569;
+  margin: 0 0 2rem 0;
+}
+
+/* Stats Row */
+.stats-row {
+  display: flex;
+  gap: 2.5rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 1.5rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-num {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Services Grid Cards */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.service-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06);
+}
+
+.service-card.highlight {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.card-num {
+  font-family: monospace;
+  font-size: 0.9rem;
+  opacity: 0.5;
+  margin-bottom: 1.5rem;
+}
+
+.service-card h3 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem 0;
+  font-weight: 700;
+}
+
+.service-card.highlight h3 {
+  color: #ffffff;
+}
+
+.service-card p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #64748b;
+  margin-bottom: 2rem;
+}
+
+.service-card.highlight p {
+  color: #94a3b8;
+}
+
+/* Service Card Tags */
+.tag-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag-list li {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.service-card.highlight .tag-list li {
+  background: #1e293b;
+  color: #cbd5e1;
+}
+
+/* Bottom CTA Banner */
+.overview-cta-bar {
+  background: #f1f5f9;
+  border-radius: 16px;
+  padding: 2.5rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.overview-cta-bar h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.cta-link-btn {
+  background: #0f172a;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 0.9rem 1.8rem;
+  border-radius: 30px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: background 0.3s ease;
+}
+
+.cta-link-btn:hover {
+  background: #334155;
+}
+
+/* Responsive Rules */
+@media (max-width: 992px) {
+  .overview-header {
+    grid-template-columns: 1fr;
+  }
+  
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-cta-bar {
+    flex-direction: column;
+    gap: 1.5rem;
+    text-align: center;
+  }
+}
+    </style>
+  </head>
+  <body>
+
+    <header class="navbar">
+  <div class="nav-logo">
+    <a href="#">RIHAN</a>
+  </div>
+  
+  <nav class="nav-links">
+    <a href="#work" class="active">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="nav-cta">
+    <a href="#explore" class="btn-cta">Explore</a>
+  </div>
+</header>
+    <main class="pin-container">
+      <div class="hero-banner">
+        <h1>RIHAN</h1>
+        <p>Explore my work that i create</p>
+      </div>
+      <div class="hero-ctx">
+        <p>
+          I <br />
+          <span> RECREATE THIS ANIMATION WITH PURE UNDERSTANDING </span>
+        </p>
+      </div>
+      <div class="hero-media">
+        <video
+          autoplay
+          loop
+          muted
+          playsinline
+          poster="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80"
+        >
+          <source src="/assets/video.mp4" type="video/mp4" />
+        </video>
+      </div>
+
+      <div class="grid-container">
+        <!-- Card 1 -->
+        <div class="grid-card grid-item-secondary">
+          <img
+            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80"
+            alt="Landscape 1"
+          />
+          <div class="card-overlay">
+            <span class="card-tag">02 // ARCHITECTURE</span>
+            <h3 class="card-title">Geometric Horizons</h3>
+          </div>
+        </div>
+
+        <!-- Card 2: Slot where Hero Media lands -->
+        <div class="grid-card hero-slot" id="hero-target-slot"></div>
+
+        <!-- Card 3 -->
+        <div class="grid-card grid-item-secondary">
+          <img
+            src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
+            alt="Landscape 2"
+          />
+          <div class="card-overlay">
+            <span class="card-tag">03 // NATURE</span>
+            <h3 class="card-title">Wilderness Serenity</h3>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="grid-card grid-item-secondary">
+          <img
+            src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80"
+            alt="Landscape 3"
+          />
+          <div class="card-overlay">
+            <span class="card-tag">04 // ATMOSPHERE</span>
+            <h3 class="card-title">Misty Ridge</h3>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="grid-card grid-item-secondary">
+          <img
+            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80"
+            alt="Landscape 4"
+          />
+          <div class="card-overlay">
+            <span class="card-tag">05 // COASTAL</span>
+            <h3 class="card-title">Azure Depths</h3>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="grid-card grid-item-secondary">
+          <img
+            src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80"
+            alt="Landscape 5"
+          />
+          <div class="card-overlay">
+            <span class="card-tag">06 // COSMIC</span>
+            <h3 class="card-title">Starlight Peaks</h3>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section class="overview-section">
+  <div class="overview-container">
+    <!-- Top Row: Narrative & Quick Stats -->
+    <div class="overview-header">
+      <div class="header-main">
+        <span class="section-tag">01 // CREATIVE DIRECTION</span>
+        <h2>Crafting Immersive Digital Experiences</h2>
+      </div>
+      <div class="header-desc">
+        <p>
+          Specializing in high-impact web interactions, motion design, and sleek visual systems. I transform complex ideas into smooth, cinematic digital products that stand out.
+        </p>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-num">0+</span>
+            <span class="stat-label">Years Exp.</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">40+</span>
+            <span class="stat-label">Projects</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">100%</span>
+            <span class="stat-label">Precision</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Row: 3-Column Service / Expertise Grid -->
+    <div class="services-grid">
+      <!-- Card 1 -->
+      <div class="service-card">
+        <div class="card-num">/01</div>
+        <h3>Interactive Web</h3>
+        <p>Building high-performance, fluid web applications powered by custom CSS animations and modern frameworks.</p>
+        <ul class="tag-list">
+          <li>WebGL</li>
+          <li>GSAP</li>
+          <li>Frontend Architecture</li>
+        </ul>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="service-card highlight">
+        <div class="card-num">/02</div>
+        <h3>Motion & VFX</h3>
+        <p>Designing seamless page transitions, kinetic typography, and 3D scenes that captivate visitors instantly.</p>
+        <ul class="tag-list">
+          <li>3D Modeling</li>
+          <li>UI Motion</li>
+          <li>Visual Effects</li>
+        </ul>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="service-card">
+        <div class="card-num">/03</div>
+        <h3>Brand Systems</h3>
+        <p>Developing scalable design tokens, clean color palettes, and typography grids built for digital elevation.</p>
+        <ul class="tag-list">
+          <li>UI/UX Design</li>
+          <li>Design Systems</li>
+          <li>Strategy</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom Row: CTA Bar -->
+    <div class="overview-cta-bar">
+      <h3>Have an ambitious project in mind?</h3>
+      <a href="#contact" class="cta-link-btn">Let's Talk Business →</a>
+    </div>
+  </div>
+</section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        gsap.registerPlugin(ScrollTrigger);
+        const secondaryCards = document.querySelectorAll(
+          ".grid-item-secondary",
+        );
+        const heroMedia = document.querySelector(".hero-media");
+        const targetSlot = document.getElementById("hero-target-slot");
+
+        // Set transform-origin to top-left so scale math aligns with (x, y) coordinates
+        gsap.set(heroMedia, { transformOrigin: "top left" });
+        gsap.set(secondaryCards, { opacity: 0, scale: 0.85 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".pin-container",
+            start: "top top",
+            end: "+=160%",
+            pin: true,
+            scrub: 1.5,
+            invalidateOnRefresh: true, // Recalculate positions on screen resize
+          },
+        });
+
+        // 1. Fade out overlay text
+        tl.to(
+          [".hero-banner", ".hero-ctx"],
+          {
+            opacity: 0,
+            y: -40,
+            duration: 0.3,
+            ease: "power1.out",
+          },
+          0,
+        );
+
+        // 2. Animate Hero Media into the Grid Slot
+        tl.to(
+          ".hero-media",
+          {
+            x: () => targetSlot.getBoundingClientRect().left,
+            y: () => targetSlot.getBoundingClientRect().top,
+            scaleX: () =>
+              targetSlot.getBoundingClientRect().width / window.innerWidth,
+            scaleY: () =>
+              targetSlot.getBoundingClientRect().height / window.innerHeight,
+            borderRadius: "50px",
+            ease: "power2.inOut",
+            duration: 1,
+          },
+          0,
+        );
+
+        tl.to(
+          secondaryCards,
+          {
+            opacity: 1,
+            scale: 1,
+            stagger: 0.04,
+            ease: "power2.out",
+            duration: 0.7,
+          },
+          0.35,
+        );
+      });
+
+      const tl2 = gsap.timeline({
+    scrollTrigger: {
+      trigger: ".overview-section",
+      start: "top 75%", // Triggers when the top of the section reaches 75% down the viewport
+      toggleActions: "play none none reverse", // Plays forward on scroll down, reverses on scroll back up
+    }
+  });
+
+  // Animation Sequence
+  tl2
+    // 1. Fade & slide up header tag & title
+    .from(".overview-header .header-main", {
+      y: 40,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power3.out"
+    })
+    // 2. Fade in header description & stagger the stats counter items
+    .from(".overview-header .header-desc p", {
+      y: 30,
+      opacity: 0,
+      duration: 0.6,
+      ease: "power3.out"
+    }, "-=0.4")
+    .from(".stat-item", {
+      y: 20,
+      opacity: 0,
+      stagger: 0.15,
+      duration: 0.5,
+      ease: "back.out(1.7)"
+    }, "-=0.2")
+
+    // 3. Stagger entrance for the 3 Service Cards with scale effect
+    .from(".service-card", {
+      y: 50,
+      opacity: 0,
+      scale: 0.95,
+      stagger: 0.2,
+      duration: 0.8,
+      ease: "power3.out"
+    }, "-=0.3")
+
+    // 4. Reveal bottom CTA banner
+    .from(".overview-cta-bar", {
+      y: 30,
+      opacity: 0,
+      duration: 0.7,
+      ease: "power2.out"
+    }, "-=0.2");
+</script>
+    </script>
+  </body>
+</html>

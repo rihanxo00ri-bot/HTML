@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Interactive Home — WASD Walk, Front Door &amp; Computer OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Home<span>OS</span> 3D</h1>
+      <p><b>WASD / Arrows</b> to walk • <b>Drag</b> to look • Click <b>Door</b>, <b>Monitor</b>, <b>Lamp</b> or <b>Skills</b></p>
+    </div>
+
+    <div class="hud-controls">
+      <button id="mode-toggle-btn" class="pill-btn" title="Switch between Orbit and First-Person Walk">🚶 Walk Mode: ON</button>
+      <button id="skills-counter-btn" class="pill-btn" title="View discovered skills">
+        🧠 Skills Found: <span id="skills-count">0 / 4</span>
+      </button>
+      <button id="open-pc-btn" class="pill-btn accent-btn">💻 Use Computer</button>
+      <button id="theme-toggle" class="pill-btn">☀️ Day Mode</button>
+    </div>
+  </header>
+
+  <div id="canvas-container"></div>
+
+  <!-- Subtle Walk & Interaction Hint -->
+  <div id="walk-hint" class="walk-hint">
+    WASD / Arrow Keys: Move • Q / E or Drag: Turn • Shift: Sprint • Click Front Door or Nameplate to open/inspect
+  </div>
+
+  <!-- Camera View Dock -->
+  <nav class="camera-dock">
+    <button class="dock-btn active" data-zone="overview">Full Home</button>
+    <button class="dock-btn" data-zone="door">Front Door</button>
+    <button class="dock-btn" data-zone="desk">Desk &amp; PC</button>
+    <button class="dock-btn" data-zone="bed">Bedroom</button>
+    <button class="dock-btn" data-zone="shelf">Bookshelf</button>
+  </nav>
+
+  <!-- Discovered Skill / Door Inspector Drawer -->
+  <aside id="skill-drawer" class="drawer">
+    <div class="drawer-kicker" id="skill-category">HIDDEN SKILL UNLOCKED</div>
+    <h2 id="skill-title">Skill Name</h2>
+    <p id="skill-summary">Description</p>
+    <ul id="skill-bullets" class="drawer-list"></ul>
+    <div class="drawer-actions">
+      <button id="ask-pc-skill-btn" class="small-btn primary">Search on Computer Google</button>
+      <button id="close-skill-drawer" class="small-btn">Close</button>
+    </div>
+  </aside>
+
+  <!-- Interactive Computer & Real Google Modal -->
+  <div id="pc-modal" class="pc-modal hidden" role="dialog" aria-modal="true" aria-label="Interactive 3D Room Computer">
+    <div class="pc-window">
+      <div class="pc-titlebar">
+        <div class="pc-dots">
+          <span class="dot red" id="pc-close-btn" title="Close Computer"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="pc-title">Studio Workstation — Chrome &amp; AI Stack</div>
+        <button id="pc-power-toggle" class="mini-btn">Power: ON</button>
+      </div>
+
+      <div id="pc-screen-off" class="pc-off-screen hidden">
+        <p>Monitor is powered off.</p>
+        <button id="pc-turn-on-btn" class="small-btn primary">Turn On Monitor</button>
+      </div>
+
+      <div id="pc-screen-active" class="pc-body">
+        <div class="browser-bar">
+          <span class="url-badge">https://www.google.com/search</span>
+          <form id="google-search-form" class="search-form">
+            <input
+              id="google-query-input"
+              type="text"
+              placeholder="Search Google (e.g., LangGraph state machine, RAG chunking, LangSmith traces)..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="small-btn primary">Google Search</button>
+          </form>
+        </div>
+
+        <div class="quick-chips">
+          <button class="chip" data-q="LangGraph agent workflows python">LangGraph</button>
+          <button class="chip" data-q="Retrieval Augmented Generation RAG architecture">RAG</button>
+          <button class="chip" data-q="LangSmith LLM observability tracing evaluation">LangSmith</button>
+          <button class="chip" data-q="Python asyncio type hints best practices">Python</button>
+        </div>
+
+        <div id="google-results" class="results-area">
+          <div class="empty-state">
+            <h3>Real Google Search Inside Your 3D Computer</h3>
+            <p>Type any query above or click a discovered skill chip to fetch live web results right inside the room's computer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

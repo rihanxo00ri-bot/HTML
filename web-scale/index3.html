@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Visual Engine</title>
+
+    <!-- Google Fonts: Syne & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <!-- GSAP & ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #08090c;
+            --surface-color: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-glow: rgba(138, 43, 226, 0.25);
+            --cyan-glow: rgba(0, 242, 254, 0.2);
+            --text-main: #f4f4f7;
+            --text-muted: #8e8f9a;
+            --card-radius: 24px;
+            --grid-gap: 24px;
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Lighting Decorations */
+        .ambient-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(0,0,0,0) 70%);
+            top: -150px;
+            left: -150px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--cyan-glow) 0%, rgba(0,0,0,0) 70%);
+            bottom: -200px;
+            right: -200px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Header Bar */
+        .navbar {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: 90%;
+            max-width: 1200px;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 16, 22, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 100px;
+        }
+
+        .brand {
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            background: linear-gradient(90deg, #fff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Pin Stage */
+        .pin-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        /* Hero Text Styling */
+        .hero-overlay {
+            position: absolute;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: #d1d5db;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 9vw, 8.5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+            line-height: 0.85;
+            background: linear-gradient(180deg, #ffffff 20%, rgba(255, 255, 255, 0.3) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Grid Structure */
+        .grid-container {
+            width: 88vw;
+            max-width: 1300px;
+            height: 75vh;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: var(--grid-gap);
+            position: relative;
+        }
+
+        .grid-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: var(--card-radius);
+            overflow: hidden;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            transition: border-color 0.4s ease, transform 0.4s ease;
+        }
+
+        .grid-card:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .grid-card.hero-slot {
+            grid-column: 2;
+            grid-row: 1;
+            background: transparent;
+            border: none;
+        }
+
+        .grid-card img,
+        .grid-card video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Grid Card Overlay Decorator */
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.7) 100%);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            pointer-events: none;
+        }
+
+        .card-tag {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* Main Hero Media Wrapper */
+        .hero-media-wrapper {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+            overflow: hidden;
+            border-radius: 0px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            will-change: transform, width, height, border-radius;
+        }
+
+        .hero-media-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Scroll Prompt */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .mouse-icon {
+            width: 20px;
+            height: 32px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .mouse-wheel {
+            width: 4px;
+            height: 6px;
+            background: #fff;
+            border-radius: 2px;
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: scrollWheel 1.8s infinite;
+        }
+
+        @keyframes scrollWheel {
+            0% { opacity: 1; top: 6px; }
+            100% { opacity: 0; top: 18px; }
+        }
+
+        /* Content Section */
+        .content-section {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            padding: 120px 10vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .content-section h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .content-section p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 40px;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .stat-item h3 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: #fff;
+        }
+
+        .stat-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 868px) {
+            .grid-container {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: repeat(3, 1fr);
+            }
+            .grid-card.hero-slot {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Lighting Effects -->
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="brand">KINETIC.STUDIO</div>
+        <button class="nav-btn">Explore Work</button>
+    </nav>
+
+    <!-- Scroll Pin Wrapper -->
+    <div class="pin-container" id="pin-stage">
+        
+        <!-- Hero Text -->
+        <div class="hero-overlay" id="hero-text">
+            <span class="hero-badge">Next-Gen Interactive</span>
+            <h1 class="hero-title">VISUAL<br>REALMS</h1>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator" id="scroll-hint">
+            <div class="mouse-icon"><div class="mouse-wheel"></div></div>
+            <span>Scroll to shrink</span>
+        </div>
+
+        <!-- Animated Hero Media Container -->
+        <div class="hero-media-wrapper" id="hero-media">
+            <video autoplay loop muted playsinline poster="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1920&q=80">
+                <source src="/assets/video.mp4" type="video/mp4">
+            </video>
+            <div class="card-overlay" id="hero-card-overlay" style="opacity: 0;">
+                <span class="card-tag">01 // FEATURED</span>
+                <h3 class="card-title">Sunset Plateaus</h3>
+            </div>
+        </div>
+
+        <!-- Target Grid Layout -->
+        <div class="grid-container">
+            <!-- Card 1 -->
+            <div class="grid-card grid-item-secondary">
+                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" alt="Landscape 1">
+                <div class="card-overlay">
+                    <span class="card-tag">02 // ARCHITECTURE</span>
+                    <h3 class="card-title">Geometric Horizons</h3>
+                </div>
+            </div>
+
+            <!-- Card 2: Slot where Hero Media lands -->
+            <div class="grid-card hero-slot" id="hero-target-slot"></div>
+
+            <!-- Card 3 -->
+            <div class="grid-card grid-item-secondary">
+                <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80" alt="Landscape 2">
+                <div class="card-overlay">
+                    <span class="card-tag">03 // NATURE</span>
+                    <h3 class="card-title">Wilderness Serenity</h3>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="grid-card grid-item-secondary">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80" alt="Landscape 3">
+                <div class="card-overlay">
+                    <span class="card-tag">04 // ATMOSPHERE</span>
+                    <h3 class="card-title">Misty Ridge</h3>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="grid-card grid-item-secondary">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Landscape 4">
+                <div class="card-overlay">
+                    <span class="card-tag">05 // COASTAL</span>
+                    <h3 class="card-title">Azure Depths</h3>
+                </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="grid-card grid-item-secondary">
+                <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=800&q=80" alt="Landscape 5">
+                <div class="card-overlay">
+                    <span class="card-tag">06 // COSMIC</span>
+                    <h3 class="card-title">Starlight Peaks</h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Content Section Below -->
+    <section class="content-section">
+        <div class="content-grid">
+            <div>
+                <h2>Crafting Immersive Motion Graphics</h2>
+            </div>
+            <div>
+                <p>Scroll-driven animations bridge the gap between static interfaces and interactive storytelling. By linking geometry to the scroll position, we create spatial context that engages the audience.</p>
+                
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <h3>60 FPS</h3>
+                        <p>GPU Accelerated</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>100%</h3>
+                        <p>Responsive Layout</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const heroMedia = document.getElementById('hero-media');
+            const targetSlot = document.getElementById('hero-target-slot');
+            const heroText = document.getElementById('hero-text');
+            const scrollHint = document.getElementById('scroll-hint');
+            const heroOverlay = document.getElementById('hero-card-overlay');
+            const secondaryCards = document.querySelectorAll('.grid-item-secondary');
+
+            // Set initial states
+            gsap.set(secondaryCards, { opacity: 0, scale: 0.85 });
+
+            // Helper to get exact dynamic position of target grid cell
+            function getTargetRect() {
+                return targetSlot.getBoundingClientRect();
+            }
+
+            // Create ScrollTrigger Timeline
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "#pin-stage",
+                    start: "top top",
+                    end: "+=160%", 
+                    pin: true,
+                    scrub: 1, // Smooth scrubbing
+                    invalidateOnRefresh: true // Recalculate on window resize
+                }
+            });
+
+            // Step 1: Fade out original text overlays
+            tl.to([heroText, scrollHint], {
+                opacity: 0,
+                y: -40,
+                duration: 0.3,
+                ease: "power1.out"
+            }, 0);
+
+            // Step 2: Morph video position, dimensions, and border-radius to fit target slot
+            tl.to(heroMedia, {
+                x: () => getTargetRect().left,
+                y: () => getTargetRect().top,
+                width: () => getTargetRect().width,
+                height: () => getTargetRect().height,
+                borderRadius: "24px",
+                ease: "power2.inOut",
+                duration: 1
+            }, 0);
+
+            
+            // Step 3: Reveal secondary grid cards with scale & fade
+            tl.to(secondaryCards, {
+                opacity: 1,
+                scale: 1,
+                stagger: 0.04,
+                ease: "power2.out",
+                duration: 0.7
+            }, 0.35);
+
+            // Step 4: Reveal the inner card label on the main video
+            tl.to(heroOverlay, {
+                opacity: 1,
+                duration: 0.3
+            }, 0.7);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Outer wrapper that gets pinned */
+        .wrapper {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .page {
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 5vw;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+        }
+
+        #page1 { background: rgb(222, 14, 167); }
+        #page2 { background: rgb(49, 56, 187); }
+        #page3 { background: rgb(252, 0, 13); }
+        #page4 { background: rgb(225, 89, 15); }
+    </style>
+</head>
+<body>
+
+    <!-- Main pinned wrapper -->
+    <main class="wrapper">
+        <section class="page" id="page1"><h1>page1</h1></section>
+        <section class="page" id="page2"><h1>page2</h1></section>
+        <section class="page" id="page3"><h1>page3</h1></section>
+        <section class="page" id="page4"><h1>page4</h1></section>
+    </main>
+
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- ScrollTrigger Plugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        const pages = gsap.utils.toArray('.page');
+
+        // 1. Hide pages 2, 3, and 4 off-screen initially
+        pages.forEach((pag, i) => {
+            if (i > 0) {
+                gsap.set(pag, { yPercent: 150, rotation: 30, x:"30vw" });
+            }
+        });
+
+        // 2. Create timeline pinned to the wrapper
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: '.wrapper',
+                start: 'top top',
+                end: `+=${pages.length * 100}%`, // Gives scroll space based on number of pages
+                pin: true,
+                scrub: 1,
+            }
+        });
+
+       
+        pages.forEach((pag, i) => {
+            if (i > 0) {
+                tl.to(pag, {
+                    yPercent: 0,
+                    x:"0vw",
+                    rotation: 0,
+                    ease: "none"
+                });
+            }
+        });
+    </script>
+</body>
+</html>

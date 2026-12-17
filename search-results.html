@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search-page</title>
+    <link
+  href="https://cdn.jsdelivr.net/npm/remixicon@4.9.0/fonts/remixicon.css"
+  rel="stylesheet"/>
+</head>
+<body>
+    <div class="search-dashboard">
+
+       <header>
+        <form action="search-results.html" method="GET">
+             <button type="submit"><i class="ri-search-line"></i></button>
+            <input type="search" 
+            id="mysearch"
+            name="q"
+            placeholder="search items..."
+            aria-label="search through the site"
+                    
+            ></form>
+       </header>
+
+        <div class="recent-box">
+            <h3>clock icon recent searches</h3>
+            <ul>
+            <li><a href=""> shoes</a></li>
+            <li><a href="">blue jacket</a></li>
+        </ul></div>
+        <div class="suggestions-box">
+            <h3>Sparkles icon did you mean?</h3>
+           <p>Try searching for: <a href="/search?q=sneakers">sneakers</a> or <a href="/search?q=boots">boots</a></p>
+        </div>
+        <div class="result-box">
+            <h2>Search Results for "shoes"</h2>
+    
+    <div class="result-item">
+      <img src="red-shoes.jpg" alt="Red Running Shoes">
+      <h4>Red Running Shoes</h4>
+      <p>Super fast, comfy running shoes for sports.</p>
+    </div>
+    
+    <div class="result-item">
+      <img src="boots.jpg" alt="Brown Winter Boots">
+      <h4>Brown Winter Boots</h4>
+      <p>Keep your feet warm in the deep snow.</p>
+    </div>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,247 @@
+/* ==========================================
+   1. RESET & BASE STYLES
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fbf9f6; /* Soft premium cream background */
+    color: #1a1a1a; /* Soft elegant charcoal instead of harsh black */
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   2. NAVIGATION HEADER
+   ========================================== */
+header {
+    width: 100%;
+    padding: 25px 10%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    background: rgba(251, 249, 246, 0.85);
+    backdrop-filter: blur(10px); /* Modern frosted look */
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+}
+
+nav li a {
+    text-decoration: none;
+    color: #4a4a4a;
+    font-weight: 400;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    transition: color 0.3s ease;
+}
+
+nav li a:hover {
+    color: #d4af37; /* Pantene Gold accent */
+}
+
+/* ==========================================
+   3. HERO MAIN CONTENT (Layered Text Effect)
+   ========================================== */
+.main-content {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    padding-top: 80px;
+}
+
+/* Shared Typography for Overlapping Text */
+.hero-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 13vw;
+    font-weight: 700;
+    letter-spacing: 15px;
+    position: absolute;
+    text-align: center;
+    width: 100%;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* Layer 1: Behind the bottle */
+.text-behind {
+    color: #e5dec9; /* Delicate muted gold-cream shadow */
+    z-index: 1;
+}
+
+.text-behind .hidden-letter {
+    visibility: visible;
+}
+
+/* Layer 2: Visual Elements */
+.model {
+    position: relative;
+    z-index: 2;
+    height: 75vh;
+    object-fit: contain;
+    filter: drop-shadow(0 20px 45px rgba(212, 175, 55, 0.15));
+}
+
+.foam {
+    position: absolute;
+    z-index: 1;
+    left: 15%;
+    max-width: 35%;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* Layer 3: In front of the bottle */
+.text-front {
+    color: transparent;
+    -webkit-text-stroke: 1px #d4af37; /* Clean golden outline in front */
+    z-index: 3;
+}
+
+.text-front .transparent-letter {
+    opacity: 0; /* Creates the illusion of passing through the bottle */
+}
+
+/* Hero Bottom Banner */
+.hero-banner {
+    position: absolute;
+    bottom: 8%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    z-index: 4;
+}
+
+.hero-banner p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.5rem;
+    color: #635338;
+    letter-spacing: 1px;
+}
+
+.cta-btn {
+    text-decoration: none;
+    background: linear-gradient(135deg, #242424, #111111);
+    color: #fff;
+    padding: 14px 35px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(212, 175, 55, 0.25);
+    background: linear-gradient(135deg, #d4af37, #bfa02e); /* Glows gold on hover */
+}
+
+/* Divider Line */
+hr {
+    border: none;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #e5dec9, transparent);
+    margin: 40px 0;
+}
+
+/* ==========================================
+   4. SECTIONS & PRODUCT SLIDER
+   ========================================== */
+.bnr-slide, .product-slider {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 100px 20px;
+}
+
+.bnr-slide {
+    text-align: center;
+    background: radial-gradient(circle, rgba(255,253,247,1) 0%, rgba(244,238,223,0.5) 100%);
+    border-radius: 24px;
+    padding: 80px 40px;
+}
+
+/* Generic layout for section content to look editorial */
+.lft-content h1, .product-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: #242424;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    position: relative;
+}
+
+/* Gold underline treatment for major headers */
+.lft-content h1::after, .product-info h1::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background-color: #d4af37;
+    margin: 15px auto 0;
+}
+
+.lft-content p, .product-info p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #666666;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+/* Stacked Editorial Slider Sections */
+.product-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 120px; /* Generous breathing space for scrolling animations */
+}
+
+.product-info {
+    text-align: center;
+    padding: 40px;
+    border-radius: 16px;
+    transition: background-color 0.4s ease;
+}
+
+/* Subtle individual product styling if you want custom background hints later */
+.part1 { background: rgba(245, 240, 225, 0.3); }
+.part2 { background: rgba(230, 242, 245, 0.3); } /* Hint of hydration blue */
+.part3 { background: rgba(245, 230, 235, 0.3); } /* Hint of rescue pink/rose */
+.part4 { background: rgba(250, 245, 220, 0.4); } /* Hint of glow */
+.part5 { background: rgba(240, 235, 245, 0.3); } /* Hint of rich curl purple */
+
+/* ==========================================
+   5. RESPONSIVE DESIGN
+   ========================================== */
+@media (max-width: 768px) {
+    nav { gap: 20px; }
+    nav li a { font-size: 0.8rem; letter-spacing: 1px; }
+    
+    .hero-text { font-size: 16vw; letter-spacing: 8px; }
+    .model { height: 50vh; }
+    .foam { display: none; } /* Clean up busy visual layers on small screens */
+    
+    .lft-content h1, .product-info h1 { font-size: 1.8rem; }
+    .lft-content p, .product-info p { font-size: 0.95rem; }
+    .product-slider { gap: 60px; }
+}
+
+

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP Split-Screen Infinite Slider</title>
+    
+    <!-- Google Fonts for High-Contrast Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;900&family=Space+Grotesk:wght@300;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           Reset & Core Setup
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Prevent native scrolling */
+            background-color: #070707;
+            font-family: 'Space Grotesk', sans-serif;
+            color: #ffffff;
+        }
+
+        /* =========================================
+           Layout & Split Columns
+           ========================================= */
+        .slider-wrapper {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .col {
+            position: relative;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        /* 
+           SLIDE & SEAMLESS MASK LOGIC 
+           The wrapper animates vertically, but the inner .bg-img is 
+           fixed at 100vw. We offset the right column's image to ensure 
+           the two halves stitch together perfectly at the center line.
+        */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            will-change: transform;
+        }
+
+        .bg-img {
+            position: absolute;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .col.left .bg-img { left: 0; }
+        .col.right .bg-img { left: -50vw; } /* Offset to align perfectly with left side */
+
+        /* Overlays to ensure text readability */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+        .col.left .overlay { background: linear-gradient(to right, rgba(0,0,0,0.1), rgba(0,0,0,0.85)); }
+        .col.right .overlay { background: linear-gradient(to left, rgba(0,0,0,0.1), rgba(0,0,0,0.85)); }
+
+        /* =========================================
+           Centered Typography Layer
+           ========================================= */
+        .content-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none; /* Let scroll events pass through to GSAP */
+            z-index: 10;
+        }
+
+        .content-group {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: #a0a0a0;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: clamp(3rem, 8vw, 8rem);
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 2rem;
+            color: #ffffff;
+            text-shadow: 0px 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn {
+            pointer-events: auto; /* Re-enable clicks for the button */
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: #ffffff;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            backdrop-filter: blur(5px);
+        }
+
+        .btn:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slider-wrapper">
+        <!-- LEFT COLUMN (Moves UP on scroll down) -->
+        <div class="col left">
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+        </div>
+
+        <!-- RIGHT COLUMN (Moves DOWN on scroll down) -->
+        <div class="col right">
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1511818966892-d7d671e672a2?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+            <div class="slide"><div class="bg-img" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000&auto=format&fit=crop');"></div><div class="overlay"></div></div>
+        </div>
+
+        <!-- CENTER TEXT OVERLAY -->
+        <div class="content-layer">
+            <div class="content-group">
+                <div class="anim-elem tagline">Modernist</div>
+                <div class="anim-elem title">Studioform</div>
+                <div class="anim-elem"><a class="btn">View Full Project</a></div>
+            </div>
+            <div class="content-group">
+                <div class="anim-elem tagline">Brutalism</div>
+                <div class="anim-elem title">Aerolith</div>
+                <div class="anim-elem"><a class="btn">View Full Project</a></div>
+            </div>
+            <div class="content-group">
+                <div class="anim-elem tagline">Minimalist</div>
+                <div class="anim-elem title">Lumina</div>
+                <div class="anim-elem"><a class="btn">View Full Project</a></div>
+            </div>
+            <div class="content-group">
+                <div class="anim-elem tagline">Futurism</div>
+                <div class="anim-elem title">Neospace</div>
+                <div class="anim-elem"><a class="btn">View Full Project</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official GSAP CDNs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        // Register Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Core Variables
+        const leftSlides = document.querySelectorAll('.left .slide');
+        const rightSlides = document.querySelectorAll('.right .slide');
+        const contentGroups = document.querySelectorAll('.content-group');
+        const totalSlides = leftSlides.length;
+        
+        let currentIndex = 0;
+        let isAnimating = false;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        function initSlider() {
+            // Hide all slides initially
+            gsap.set(leftSlides, { yPercent: 100 });
+            gsap.set(rightSlides, { yPercent: -100 });
+            gsap.set(contentGroups, { autoAlpha: 0 });
+
+            // Set the first slide to visible
+            gsap.set(leftSlides[0], { yPercent: 0 });
+            gsap.set(rightSlides[0], { yPercent: 0 });
+            gsap.set(contentGroups[0], { autoAlpha: 1 });
+            gsap.set(contentGroups[0].querySelectorAll('.anim-elem'), { y: 0, autoAlpha: 1 });
+        }
+
+        // ==========================================
+        // TRANSITION LOGIC
+        // ==========================================
+        function gotoSlide(direction) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            // Infinite loop wrapping using GSAP utility
+            // E.g., if currentIndex is 3 and direction is 1, nextIndex becomes 0.
+            let nextIndex = gsap.utils.wrap(0, totalSlides, currentIndex + direction);
+
+            const tl = gsap.timeline({
+                defaults: { duration: 1.4, ease: "expo.inOut" },
+                onComplete: () => {
+                    currentIndex = nextIndex;
+                    isAnimating = false;
+                }
+            });
+
+            // Target Text Elements for staggered glide
+            const currentTextElems = contentGroups[currentIndex].querySelectorAll('.anim-elem');
+            const nextTextElems = contentGroups[nextIndex].querySelectorAll('.anim-elem');
+
+            // Set up next content group visibility before animation
+            gsap.set(contentGroups[nextIndex], { autoAlpha: 1 });
+
+            if (direction === 1) { 
+                // ---- SCROLLING DOWN (Next Slide) ----
+                
+                // Left Column: current goes UP, next comes from BOTTOM
+                tl.to(leftSlides[currentIndex], { yPercent: -100 }, 0)
+                  .fromTo(leftSlides[nextIndex], { yPercent: 100 }, { yPercent: 0 }, 0);
+                
+                // Right Column: current goes DOWN, next comes from TOP
+                tl.to(rightSlides[currentIndex], { yPercent: 100 }, 0)
+                  .fromTo(rightSlides[nextIndex], { yPercent: -100 }, { yPercent: 0 }, 0);
+
+                // Text: current glides UP, next glides UP into place
+                tl.to(currentTextElems, { y: -40, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: "power3.in" }, 0)
+                  .fromTo(nextTextElems, { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.1, ease: "power3.out" }, 0.6);
+
+            } else { 
+                // ---- SCROLLING UP (Previous Slide) ----
+                
+                // Left Column: current goes DOWN, next comes from TOP
+                tl.to(leftSlides[currentIndex], { yPercent: 100 }, 0)
+                  .fromTo(leftSlides[nextIndex], { yPercent: -100 }, { yPercent: 0 }, 0);
+                
+                // Right Column: current goes UP, next comes from BOTTOM
+                tl.to(rightSlides[currentIndex], { yPercent: -100 }, 0)
+                  .fromTo(rightSlides[nextIndex], { yPercent: 100 }, { yPercent: 0 }, 0);
+
+                // Text: current glides DOWN, next glides DOWN into place
+                tl.to(currentTextElems, { y: 40, autoAlpha: 0, duration: 0.6, stagger: -0.05, ease: "power3.in" }, 0)
+                  .fromTo(nextTextElems, { y: -40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: -0.1, ease: "power3.out" }, 0.6);
+            }
+
+            // Cleanup invisible content
+            tl.set(contentGroups[currentIndex], { autoAlpha: 0 });
+        }
+
+        // ==========================================
+        // OBSERVER (WHEEL/TOUCH BINDINGS)
+        // ==========================================
+        // Uses ScrollTrigger's built-in Observer for unified wheel and drag interactions.
+        ScrollTrigger.observe({
+            target: window,
+            type: "wheel,touch,pointer",
+            wheelSpeed: -1, 
+            tolerance: 20, 
+            preventDefault: true,
+            onUp: () => gotoSlide(-1),    // Swiped up / Scrolled up
+            onDown: () => gotoSlide(1)    // Swiped down / Scrolled down
+        });
+
+        // Run Init
+        initSlider();
+
+    </script>
+</body>
+</html>
